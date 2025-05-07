@@ -128,6 +128,8 @@ class ListElement(Element):
     self.order_type = order_type
     self.items = items
 
+  def ordered(self):
+    return self.order_type is not None
 
 
 class IdentifyElements(Handler):

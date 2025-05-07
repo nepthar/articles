@@ -66,8 +66,13 @@ class SimpleHandler(Handler):
       SimpleHandler returns an empty tuple. The function is defined as a class
       property or static method called `function`
   """
+
+  def __init__(self, function, name=None):
+    self.function = function
+    self.name = name
+
   def handle(self, i):
-    ret = self.__class__.function(i)
+    ret = self.function(i)
     return () if ret is None else [ret]
 
 
@@ -119,3 +124,5 @@ class Pipeline:
     self.results.extend(self._on_data([], finish=True))
 
     return self.results
+
+RightStripCharacters = SimpleHandler(lambda x: x.rstrip('\r\n\t '), "RightStripCharacters")

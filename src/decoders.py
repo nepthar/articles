@@ -1,7 +1,8 @@
 from text import collect_poetry, collect_prose
-from elements import *
-from framing import *
+from elements import BreakElement, InvalidElement, MetadataElement, CommentElement, TitleElement, ParagraphElement, BlockElement, ListElement, UnknownElement
+from framing import EmptyFrame, InvalidFrame, MetadataFrame, CommentFrame, TitleFrame, ParagraphFrame, BlockFrame, ListFrame
 from pipeline import Handler
+from misc import KeyValue
 
 import re
 
@@ -15,7 +16,7 @@ class Decoder:
   """
 
   FrameClass = None
-  ElementClass = NotImplementedElement
+  ElementClass = InvalidElement
   Collector = collect_poetry
 
   def mk_element(self, frame, spans):
@@ -113,4 +114,4 @@ class FrameDecoder(Handler):
     if dec:
       return dec.decode(frame)
     else:
-      return [UnknownElement(PoetryCollector.collect(frame.lines))]
+      return [UnknownElement(collect_poetry(frame.lines))]

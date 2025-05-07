@@ -1,10 +1,8 @@
-from collections import namedtuple
 import re
 
 from text import collect_poetry, collect_prose
-from elements import *
+from elements import ListElement, InvalidElement
 from framing import ListFrame
-from pipeline import Handler
 from decoders import Decoder
 
 

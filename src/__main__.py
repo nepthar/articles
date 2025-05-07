@@ -4,7 +4,7 @@ import os
 import argparse
 
 from framing import *
-from pipeline import *
+from pipeline import Handler, SimpleHandler, Pipeline, RightStripCharacters
 from decoders import FrameDecoder
 from elements import IdentifyElements, TitleElement, BreakElement, ListElement
 from articles import ArticleBuilder
@@ -12,7 +12,7 @@ from render import *
 from blocks import *
 from debug import *
 from list_decoder import *
-from text import InlineMarkdownStyleizer
+from text import collect_prose, collect_poetry, InlineMarkdownStyleizer
 
 import logging
 
@@ -21,17 +21,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class RightStripCharacters(SimpleHandler):
-  function = lambda x: x.rstrip('\r\n\t ')
-
-
-class DebugPrinter(SimpleHandler):
-  function = lambda x: print(x.debug())
-
-
-class StdoutPrinter(SimpleHandler):
-  function = lambda x: print(x)
-
+DebugPrinter = SimpleHandler(lambda x: print(x.debug()), "DebugPrinter")
+StdoutPrinter = SimpleHandler(lambda x: print(x), "StdoutPrinter")
 
 class ElementsPrinter(SimpleHandler):
   @staticmethod
@@ -71,23 +62,24 @@ class FileWriter(Handler):
 
 
 def create_pipeline(output_file=None):
-  """Create the main processing pipeline"""
-  handlers = [
-    RightStripCharacters(),
-    LineFramer(),
-    FrameDecoder(decoders=[ListDecoder()]),
-    BlockDirectiveHandler(),
-    ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-    IdentifyElements(),
-    SimpleHTMLRenderer(),
-  ]
-  
-  if output_file:
-    handlers.append(FileWriter(output_file))
-  else:
-    handlers.append(StdoutPrinter())
-    
-  return Pipeline(handlers)
+    """Create the main processing pipeline"""
+    handlers = [
+        RightStripCharacters,
+        LineFramer(),
+        #FrameDecoder(decoders=[ListDecoder()]),
+        DebugPrinter,
+        # BlockDirectiveHandler(),
+        # ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
+        # IdentifyElements(),
+        # SimpleHTMLRenderer(),
+    ]
+
+    if output_file:
+        handlers.append(FileWriter(output_file))
+    else:
+        handlers.append(StdoutPrinter())
+
+    return Pipeline(handlers)
 
 
 def main():

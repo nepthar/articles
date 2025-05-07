@@ -150,14 +150,14 @@ class SimpleHTMLRenderer(Renderer):
         self.write(self.Pre.format(text))
 
       case ListElement():
-        if e.ordered:
+        if e.ordered():
           self.write('<ol>')
         else:
           self.write('<ul>')
         for item_spans in e.items:
           item_text = html.escape(self.spanText(item_spans))
           self.write(f'<li>{item_text}</li>')
-        if e.ordered:
+        if e.ordered():
           self.write('</ol>')
         else:
           self.write('</ul>')

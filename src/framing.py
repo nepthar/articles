@@ -56,7 +56,7 @@ class Frame:
     return self
 
   def __repr__(self):
-    return f"<{self.__class__.__name__} lines={len(self.lines)} prefix={self.prefix}>"
+    return f"<{self.__class__.__name__} lines={len(self.lines)} prefix='{self.prefix}'>"
 
   def debug(self):
     ret = [self.__repr__()]

@@ -53,6 +53,7 @@ class Article:
     self.meta = meta
     self.preamble = preamble
     self.sections = sections
+    self.tag = None
 
   @staticmethod
   def empty():
