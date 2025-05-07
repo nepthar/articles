@@ -2,7 +2,7 @@ from text import collect_poetry, collect_prose
 from elements import BreakElement, InvalidElement, MetadataElement, CommentElement, TitleElement, ParagraphElement, BlockElement, ListElement, UnknownElement
 from framing import EmptyFrame, InvalidFrame, MetadataFrame, CommentFrame, TitleFrame, ParagraphFrame, BlockFrame, ListFrame
 from pipeline import Handler
-from misc import KeyValue
+from misc import KeyValue, dmsg
 
 import re
 
@@ -90,27 +90,94 @@ class BlockDecoder(Decoder):
     return [be]
 
 
+class ListItemPattern:
+    def __init__(self, name, regex, order_type):
+        self.name = name
+        self.regex = re.compile(f"^{regex}\\s+")
+        self.order_type = order_type
+
+
 class ListDecoder(Decoder):
-  FrameClass = ListFrame
-  ElementClass = ListElement
+    """
+    Converts a list frame to either an ordered or unordered list. Future
+    work could also include this handling "dictionary" type structures,
+    where you have a list of term: definition pairs.
+    """
+
+    FrameClass = ListFrame
+
+    # Sorted list of prefixes to look for which indicate a new list item
+    ItemPatterns = [
+        ## TODO: Add roman numerals here
+        ListItemPattern("lc", r"[a-z]{1,2}\.", "a"),
+        ListItemPattern("uc", r"[A-Z]{1,2}\.", "A"),
+        ListItemPattern("plus", r"\+", "1"),
+        ListItemPattern("num", r"[0-9]{1,3}\.", "1"),
+        ListItemPattern("dash", r"\-", None),
+        ListItemPattern("star", r"\*", None),
+        ListItemPattern("o", r"o", None),
+    ]
+
+    @staticmethod
+    def to_regex(part):
+        return re.compile(r"^" + part + r"\s+")
+
+    def __init__(self, patterns=None):
+        self.patterns = patterns or self.ItemPatterns
+        self._reset()
+
+    def _reset(self):
+        self.current_item = []
+        self.items = []
+
+    def _finish_item(self):
+        if self.current_item:
+            self.items.append(collect_prose(self.current_item))
+            self.current_item = []
+
+    def _find_item_pattern(self, line):
+        return next((p for p in self.patterns if p.regex.match(line)), None)
+
+    def decode(self, frame):
+        if not frame.lines:
+            return [InvalidElement("Empty list frame")]
+
+        self._reset()
+        pattern = self._find_item_pattern(frame.lines[0])
+
+        if not pattern:
+            return [InvalidElement(collect_poetry(frame.lines))]
+
+        for line in frame.lines:
+            if not line:
+                self._finish_item()
+                continue
+
+            match = pattern.regex.match(line)
+            if match:
+                self._finish_item()
+                self.current_item.append(line[match.end() :])
+            else:
+                self.current_item.append(line.strip())
+
+        self._finish_item()
+        return [ListElement(self.items, order_type=pattern.order_type)]
 
 
 class FrameDecoder(Handler):
   """ Convert raw frames into document elements """
-  def __init__(self, decoders=None):
-    if decoders is None:
-      decs = [dClass() for dClass in Decoder.__subclasses__()]
-    else:
-      decs = decoders
-
+  def __init__(self, decoders=list()):
+    decs = [dClass() for dClass in Decoder.__subclasses__()]
     self.decoders = {d.FrameClass: d for d in decs}
+
+    for d in decoders:
+      self.decoders[d.FrameClass] = d
 
   def handle(self, frame):
     # Dispatch based on frame
     dec = self.decoders.get(frame.__class__)
 
     # TODO: Try/Catch -> invalid frame
-
     if dec:
       return dec.decode(frame)
     else:

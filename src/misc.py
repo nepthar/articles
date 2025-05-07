@@ -111,3 +111,6 @@ class Log:
         msg = msg.format(args)
       print(msg, file=Log.Out)
 
+
+def dmsg(msg, *args):
+  print(msg.format(args), file=sys.stderr)

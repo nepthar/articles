@@ -11,7 +11,6 @@ from articles import ArticleBuilder
 from render import *
 from blocks import *
 from debug import *
-from list_decoder import *
 from text import collect_prose, collect_poetry, InlineMarkdownStyleizer
 
 import logging
@@ -66,12 +65,11 @@ def create_pipeline(output_file=None):
     handlers = [
         RightStripCharacters,
         LineFramer(),
-        #FrameDecoder(decoders=[ListDecoder()]),
-        DebugPrinter,
-        # BlockDirectiveHandler(),
-        # ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-        # IdentifyElements(),
-        # SimpleHTMLRenderer(),
+        FrameDecoder(),
+        BlockDirectiveHandler(),
+        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
+        IdentifyElements(),
+        SimpleHTMLRenderer(),
     ]
 
     if output_file:
