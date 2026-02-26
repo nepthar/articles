@@ -149,9 +149,8 @@ Lists
 
   This isn't necessary. The spaces between lines may be omitted - the list parser will understand.
 
+Markup & Styling
 
+  This should also support markdown-style markup for text. I'm not exactly sure how to handle it, but for now, let's just parse it as **bold**, *italic*, _underlined_.
 
-
-
-
-  I think I sitll can't solve the problem of text reflow. Perhaps when somethings like this gets saved, it should rearrange the text
+  In addition to a few markdown-like styling options, we'll also allow for basically any style with an HTML-like escape <

@@ -3,13 +3,12 @@ import sys
 import os
 import argparse
 
-from framing import *
+from framing import LineFramer
 from pipeline import Handler, SimpleHandler, Pipeline, RightStripCharacters
 from decoders import FrameDecoder
 from elements import IdentifyElements, TitleElement, BreakElement, ListElement
 from articles import ArticleBuilder
 from render import *
-from blocks import *
 from debug import *
 from text import collect_prose, collect_poetry, InlineMarkdownStyleizer
 
@@ -66,7 +65,6 @@ def create_pipeline(output_file=None):
         RightStripCharacters,
         LineFramer(),
         FrameDecoder(),
-        BlockDirectiveHandler(),
         ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
         IdentifyElements(),
         SimpleHTMLRenderer(),

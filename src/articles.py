@@ -1,7 +1,5 @@
-from collections import Counter
-
 from pipeline import Handler
-from elements import *
+from elements import MetadataElement, BreakElement, TitleElement, ListElement
 from text import NoopStyleizer
 
 """

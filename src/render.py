@@ -1,81 +1,121 @@
 import html
 
-from elements import *
-from block_elements import *
+from elements import TitleElement, ParagraphElement, ListElement, BlockElement, UnknownElement, Element
 from text import Span
 from pipeline import Handler
 import sys
 
 
+DefaultStyle = """
+body {
+      font-family: sans-serif;
+      color: #333;
+      margin: 2em auto;
+      max-width: 800px;
+      padding: 0 1em;
+      line-height: 1.7;
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 0.5em;
+      color: #222;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      margin-bottom: 0.3em;
+      color: #333;
+    }
+
+    p {
+      margin-bottom: 1em;
+      text-indent: 2em;
+      max-width: 38em;
+    }
+
+    .section {
+      margin-bottom: 2em;
+      padding-bottom: 1em;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .major-title {
+      font-size: 2.5em;
+      margin-bottom: 0.75em;
+      color: #111;
+      margin-top: 1.5em;
+      text-indent: 0;
+    }
+
+    .minor-title {
+      font-size: 1.8em;
+      margin-bottom: 0.5em;
+      color: #222;
+      text-indent: 0;
+    }
+
+    .unknown-block {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      padding: 1em;
+      margin: 1em 0;
+      border-radius: 5px;
+      font-family: monospace;
+      color: #8b0000;
+      max-width: 38em;
+      white-space: pre-wrap;
+    }
+
+    .comment {
+      color: gray;
+      font-style: italic;
+      margin-bottom: 1em;
+      text-indent: 2em;
+      max-width: 38em;
+    }
+
+    pre {
+      background-color: #f8f8f8;
+      border: 1px solid #ddd;
+      padding: 1em;
+      margin: 1em 0;
+      overflow-x: auto;
+      border-radius: 5px;
+      line-height: 1.4;
+      max-width: 38em;
+    }
+
+    ul,
+    ol {
+      margin-left: 3em;
+      margin-bottom: 1em;
+      max-width: 38em;
+    }
+
+    li {
+      margin-bottom: 0.5em;
+    }
+
+    ol li {
+      list-style-type: decimal;
+    }
+
+    ul li {
+      list-style-type: disc;
+    }
+
+    .compact-list li {
+      margin-bottom: 0;
+    }"""
+
+
 class Renderer(Handler):
   pass
-
-#   # Section decorations
-#   def header(self, article):
-#     pass
-
-#   def footer(self, article):
-#     pass
-
-#   def pre_section(self, section):
-#     pass
-
-#   def post_section(self, section):
-#     pass
-
-#   def page_break(self, e):
-#     pass
-
-#   def footnote(self, e):
-#     pass
-
-#   # Unusual elements - errors, comments
-#   def unknown(self, e):
-#     """ An unknown or reserved future element """
-#     pass
-
-#   def invalid(self, e):
-#     """ An element that failed to parse """
-#     pass
-
-#   def comment(self, e):
-#     """ A comment left in the article """
-#     pass
-
-#   # Normal elements
-#   def title(self, e):
-#     pass
-
-#   def paragraph(self, e):
-#     pass
-
-#   def o_list(self, e):
-#     pass
-
-#   def u_list(self, e):
-#     pass
-
-#   def span(self, span):
-#     pass
-
-#   def dispatch_body(self, e: Element):
-#     match e:
-#       case TitleElement:
-#         return self.title(e)
-#       case ParagraphElement:
-#         return self.paragraph(e)
-#       case OrderedListElement:
-#         return self.o_list(e)
-#       case
-
-
-#   def dispatch_block(self, e: BlockElement):
-
-
-#   def handle(self, article):
-#     self.results = []
-#     self.results.append()
-
 
 
 class PythonRenderer(Renderer):
@@ -89,131 +129,100 @@ class PythonRenderer(Renderer):
     self.sections = 0
 
 class SimpleHTMLRenderer(Renderer):
-
-  HeaderTemplate = """
+    HeaderTemplate = """
   <!DOCTYPE html>
   <html lang="en">
   <head>
     <meta charset="utf-8"/>
     <title>{title}</title>
-    <link rel="stylesheet" href="tufte.css"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+
+  </style>
   </head>"""
-  Heading = '<h{lvl} id="{id}">{text}</h{lvl}>'
-  BeginSection = '<section>'
-  EndSection = '</section>'
-  Paragraph = '<p>{}</p>'
-  Quote = '<blockquote><p>{}</p></blockquote>'
-  Code = '<code>{}</code>'
-  Pre = '<pre>{}</pre>'
-  UnknownBlock = "<h3>Unknown Block Element: {kind}</h3><pre>{text}</pre>"
-  Unknown = "<h3>Unknown Element: {kind}</h3><pre>{text}</pre>"
-  FooterTemplate = "</html>"
+    Heading = '<h{lvl} id="{id}">{text}</h{lvl}>'
+    BeginSection = "<section>"
+    EndSection = "</section>"
+    Paragraph = "<p>{}</p>"
+    Quote = "<blockquote><p>{}</p></blockquote>"
+    Code = "<code>{}</code>"
+    Pre = "<pre>{}</pre>"
+    BlockElement = "<h3>Block Element: {kind}</h3><pre>{text}</pre>"
+    Unknown = "<h3>Unknown Element: {kind}</h3><pre>{text}</pre>"
+    FooterTemplate = "</html>"
 
+    def __init__(self):
+        self.parts = []
+        self.sections = 0
+        self.written = []
 
-  def __init__(self):
-    self.parts = []
-    self.sections = 0
-    self.written = []
+    def write(self, part):
+        self.written.append(part)
 
-  def write(self, part):
-    self.written.append(part)
+    def spanText(self, spans):
+        parts = []
+        for s in spans:
+            for style in s.style:
+                parts.append(f"<{style}>")
 
-  def spanText(self, spans):
-    parts = []
-    for s in spans:
+            parts.append(s.text)
 
-      for style in s.style:
-        parts.append(f'<{style}>')
+            for style in s.style:
+                parts.append(f"</{s}>")
 
-      parts.append(s.text)
+        return "\n".join(parts)
 
-      for style in s.style:
-        parts.append(f'</{s}>')
+    def renderBody(self, e: Element):
+        text = html.escape(self.spanText(e.spans))
 
-    return '\n'.join(parts)
+        match e:
+            case TitleElement():
+                self.write(self.Heading.format(lvl=e.level, id=e.pid, text=text))
 
+            case ParagraphElement():
+                self.write(self.Paragraph.format(text))
 
-  def renderBody(self, e: Element):
-    text = html.escape(self.spanText(e.spans))
+            case ListElement():
+                if e.ordered():
+                    self.write("<ol>")
+                else:
+                    self.write("<ul>")
+                for item_spans in e.items:
+                    item_text = html.escape(self.spanText(item_spans))
+                    self.write(f"<li>{item_text}</li>")
+                if e.ordered():
+                    self.write("</ol>")
+                else:
+                    self.write("</ul>")
 
-    match e:
-      case TitleElement():
-        self.write(self.Heading.format(lvl=e.level, id=e.pid, text=text))
-      case ParagraphElement():
-        self.write(self.Paragraph.format(text))
-      case QuoteElement():
-        self.write(self.Quote.format(text))
-      case CodeElement():
-        self.write(self.Code.format(text))
-      case FixedTextElement():
-        self.write(self.Pre.format(text))
+            case BlockElement():
+                self.write(self.BlockElement.format(kind=e.directive, text=text))
 
-      case ListElement():
-        if e.ordered():
-          self.write('<ol>')
-        else:
-          self.write('<ul>')
-        for item_spans in e.items:
-          item_text = html.escape(self.spanText(item_spans))
-          self.write(f'<li>{item_text}</li>')
-        if e.ordered():
-          self.write('</ol>')
-        else:
-          self.write('</ul>')
+            case UnknownElement():
+                self.write(self.Unknown.format(kind="Undecodeable", text=text))
 
-      case BlockElement():
-        self.write(self.UnknownBlock.format(kind=e.directive, text=text))
+            case Element():
+                kind = e.__class__.__name__
+                self.write(self.Unknown.format(kind=kind, text=text))
 
-      case UnknownElement():
-        self.write(self.Unknown.format(kind="Undecodeable", text=text))
+            case other:
+                raise Exception(f"Got something that wasn't an element: {other}")
 
-      case Element():
-        kind = e.__class__.__name__
-        self.write(self.Unknown.format(kind=kind, text=text))
+    def handle(self, article):
+        print(article.title)
+        headerString = self.HeaderTemplate.format(title=article.title)
+        self.write(headerString)
 
-      case other:
-        raise Exception(f"Got something that wasn't an element: {other}")
+        self.write("<body><article>")
+        self.write(f"<h1>{article.title}</h1>")
 
+        for sec in article.sections:
+            self.write("<section>")
+            for element in sec.elements:
+                self.renderBody(element)
+            self.write("</section>")
 
+        self.write("</article></body></html>")
 
-  def renderBody2(self, e: Element):
-    k = e.tag
-
-    text = html.escape(self.spanText(e.spans))
-
-    if k == 'h1' or k == 'h2':
-      self.write(self.Heading.format(lvl=e.level, id=e.pid, text=text))
-
-    elif k == 'p':
-      self.write(self.Paragraph.format(text))
-
-    elif k in set(('q', 'mn', 'in', 'fn', 'note')):
-      self.write(self.Quote.format(text))
-
-    elif k == 'code':
-      self.write(self.Code.format(text))
-
-    elif k == 'pre' or k == 'block':
-      self.write(self.Pre.format(text))
-
-    else:
-      self.write(self.Unknown.format(kind=k, text=text))
-
-  def handle(self, article):
-    headerString = self.HeaderTemplate.format(title=article.title)
-    self.write(headerString)
-
-    self.write("<body><article>")
-    self.write(f"<h1>{article.title}</h1>")
-
-    for sec in article.sections:
-      self.write('<section>')
-      for element in sec.elements:
-        self.renderBody(element)
-      self.write('</section>')
-
-    self.write("</article></body></html>")
-
-  def finish(self):
-    return self.written
+    def finish(self):
+        return self.written

@@ -123,7 +123,7 @@ class BlockFrame(Frame):
 
 
 class ListFrame(Frame):
-  Prefixes = ['   ', ' ' * 5, ' ' * 6]
+  Prefixes = [' ' * 3, ' ' * 5, ' ' * 6]
   MaxEmptyLines = 1
 
 
