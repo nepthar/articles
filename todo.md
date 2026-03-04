@@ -7,7 +7,7 @@ Bugs to fix and improvements, roughly in priority order.
 Bugs (broken right now)
 -----------------------
 
-[ ] Fix closing tag bug in render.py
+[x] Fix closing tag bug in render.py
     render.py:169 has `f"</{s}>"` where `s` is a style string like 'b',
     but `s` is actually being formatted as the Span object repr. Should be
     `f"</{style}>"`. One character fix. This is why the output contains

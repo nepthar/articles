@@ -163,15 +163,15 @@ class SimpleHTMLRenderer(Renderer):
             for style in s.style:
                 parts.append(f"<{style}>")
 
-            parts.append(s.text)
+            parts.append(html.escape(s.text))
 
             for style in s.style:
-                parts.append(f"</{s}>")
+                parts.append(f"</{style}>")
 
         return "\n".join(parts)
 
     def renderBody(self, e: Element):
-        text = html.escape(self.spanText(e.spans))
+        text = self.spanText(e.spans)
 
         match e:
             case TitleElement():

@@ -72,30 +72,30 @@ Else       33       11111</pre>
 <p>A sparse list is what you&#x27;d use to contain more data. The only difference is that there are spaces between the list items.</p>
 <ol>
 <li>Eggs, the kind that you had back in those days when you were on the farm and everything was perfect and great.</li>
-<li>Milk, ideally form some kind of weird bird. I guess. Notice how these items can wrap to align the start of the text? That&#x27;s just done so it looks neat and tidy.</li>
+<li>Milk, ideally form some kind of weird bird. I guess. Notice how these items can wrap to align the start of the text? That&amp;#x27;s just done so it looks neat and tidy.</li>
 <li>You could also use dashes, or whatever you like.</li>
 </ol>
 <p>This isn&#x27;t necessary. The spaces between lines may be omitted - the list parser will understand.</p>
 <h2 id="None">Markup &amp; Styling</h2>
 <p>This should also support markdown-style markup for text. I&#x27;m not exactly sure how to handle it, but for now, let&#x27;s just parse it as 
-&lt;b&gt;
+<b>
 bold
-&lt;/Span(bold)&gt;
-&lt;i&gt;
+</b>
+<i>
 
-&lt;/Span()&gt;
+</i>
 bold
-&lt;i&gt;
+<i>
 
-&lt;/Span()&gt;
+</i>
 , 
-&lt;i&gt;
+<i>
 italic
-&lt;/Span(italic)&gt;
+</i>
 , 
-&lt;i&gt;
+<i>
 underlined
-&lt;/Span(underlined)&gt;
+</i>
 .</p>
 <p>In addition to a few markdown-like styling options, we&#x27;ll also allow for basically any style with an HTML-like escape &lt;</p>
 </section>
