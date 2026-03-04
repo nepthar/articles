@@ -1,6 +1,6 @@
 import html
 
-from elements import TitleElement, ParagraphElement, ListElement, BlockElement, UnknownElement, Element
+from elements import TitleElement, ParagraphElement, ListElement, BlockElement, UnknownElement, CommentElement, Element
 from text import Span
 from pipeline import Handler
 import sys
@@ -192,6 +192,9 @@ class SimpleHTMLRenderer(Renderer):
                     self.write("</ol>")
                 else:
                     self.write("</ul>")
+
+            case CommentElement():
+                pass
 
             case BlockElement():
                 self.write(self.BlockElement.format(kind=e.directive, text=text))

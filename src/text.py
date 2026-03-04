@@ -112,45 +112,39 @@ class InlineMarkdownStyleizer(Stylizer):
     (r'\[(.*?)\]\((.*?)\)', ['l']),
   ]
   
+  def __init__(self):
+    parts = [f'(?P<g{i}>{pat})' for i, (pat, _) in enumerate(self.PATTERNS)]
+    self._combined = re.compile('|'.join(parts))
+
   def apply(self, span):
-    """
-    Apply markdown styling to a span, breaking it into multiple spans as needed.
-    Returns a list of styled spans.
-    """
-    if span.is_plain() is False:
-      # If the span already has styling, don't process it further
+    if not span.is_plain():
       return [span]
-      
+
     text = span.text
     result = []
     last_end = 0
-    
-    # Process each pattern
-    for pattern, styles in self.PATTERNS:
-      # Find all matches for this pattern
-      for match in re.finditer(pattern, text):
-        start, end = match.span()
-        
-        # If there's text before this match, add it as a plain span
-        if start > last_end:
-            result.append(Span(text[last_end:start]))
-        
-        # Handle links specially
-        if 'l' in styles and len(match.groups()) > 1:
-            # For links, the first group is the text and the second is the URL
-            result.append(Span(match.group(1), link=match.group(2), style=styles))
-        else:
-            # For other styles, apply the style to the content
-            result.append(Span(match.group(1), style=styles))
-        
-        last_end = end
-    
-    # Add any remaining text
+
+    for match in self._combined.finditer(text):
+      start, end = match.span()
+
+      if start > last_end:
+        result.append(Span(text[last_end:start]))
+
+      for i, (pattern, styles) in enumerate(self.PATTERNS):
+        if match.group(f'g{i}') is not None:
+          inner = re.match(pattern, match.group(f'g{i}'))
+          if 'l' in styles:
+            result.append(Span(inner.group(1), link=inner.group(2), style=styles))
+          else:
+            result.append(Span(inner.group(1), style=styles))
+          break
+
+      last_end = end
+
     if last_end < len(text):
-        result.append(Span(text[last_end:]))
-    
-    # If no styling was applied, return the original span
+      result.append(Span(text[last_end:]))
+
     if not result:
-        return [span]
-    
+      return [span]
+
     return result

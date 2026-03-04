@@ -65,8 +65,8 @@ def create_pipeline(output_file=None):
         RightStripCharacters,
         LineFramer(),
         FrameDecoder(),
-        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
         IdentifyElements(),
+        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
         SimpleHTMLRenderer(),
     ]
 

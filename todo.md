@@ -13,20 +13,20 @@ Bugs (broken right now)
     `f"</{style}>"`. One character fix. This is why the output contains
     `</Span(bold)>` garbage in the rendered HTML.
 
-[ ] Fix element IDs always rendering as "None"
+[x] Fix element IDs always rendering as "None"
     IdentifyElements runs after ArticleBuilder and receives Article objects,
     not individual elements. Article has self.tag = None, so it gets
     pid = "None-0". The TitleElements inside sections never get a pid
     assigned. Either move IdentifyElements before ArticleBuilder, or move ID
     generation into the renderer as it walks section elements.
 
-[ ] Fix CommentElement rendering as "Unknown Element"
+[x] Fix CommentElement rendering as "Unknown Element"
     CommentElement has no case in renderBody(). It falls through to the
     catch-all Element() case and renders as an error block. Add a
     `case CommentElement()` branch (suppress output entirely, per spec
     intent) or render as styled aside.
 
-[ ] Fix InlineMarkdownStyleizer pattern loop bug
+[x] Fix InlineMarkdownStyleizer pattern loop bug
     text.py:125-146 iterates patterns sequentially but never resets
     last_end between patterns. If a later pattern matches before last_end,
     preceding text is skipped or duplicated. Fix: build a single combined
