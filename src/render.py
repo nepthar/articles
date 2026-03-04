@@ -136,9 +136,7 @@ class SimpleHTMLRenderer(Renderer):
     <meta charset="utf-8"/>
     <title>{title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <style>
-
-  </style>
+    <link rel="stylesheet" href="tufte.css"/>
   </head>"""
     Heading = '<h{lvl} id="{id}">{text}</h{lvl}>'
     BeginSection = "<section>"

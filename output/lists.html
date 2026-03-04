@@ -1,0 +1,92 @@
+
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>List test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" href="tufte.css"/>
+  </head>
+<body><article>
+<h1>List test</h1>
+<section>
+<h1 id="None">Basic list types</h1>
+<p>Lists can be made with several types of prefixes: -, o, *, {number}., &#x27;+.&#x27;.</p>
+<h2 id="None">Compact Lists</h2>
+<p>A compact list has one item per line. Each line starts with a prefix. You have to use the same prefix for all items. The list below has two spaces between the bullet and the text.</p>
+<ul>
+<li>eggs</li>
+<li>milk</li>
+<li>goats</li>
+</ul>
+<p>And now here&#x27;s one with just a space:</p>
+<ul>
+<li>eggs</li>
+<li>milk</li>
+<li>goats</li>
+</ul>
+<p>Are these both valid lists? Honestly, I&#x27;m not sure.</p>
+<h2 id="None">Indentation</h2>
+<p>Lists should start with three spaces, then the item prefix, then an additional amount of spaces, then the item itself. Here&#x27;s a mixed indent:</p>
+<ul>
+<li>eggs</li>
+<li>milk</li>
+<li>cheese</li>
+</ul>
+<h2 id="None">Sparse List</h2>
+<ul>
+<li>Eggs, the kind that you had back in those days when you were on the farm and everything was perfect and great.</li>
+<li>Milk, ideally form some kind of weird bird. I guess. Notice how these items can wrap to align the start of the text? That&#x27;s just done so it looks neat and tidy.</li>
+<li>You could also use dashes, or whatever you like.</li>
+</ul>
+<p>The next list contains the same content, but it&#x27;s hard-wrapped at around 78 columns.</p>
+<ul>
+<li>Eggs, the kind that you had back in those days when you were on the farm and everything was perfect and great.</li>
+<li>Milk, ideally form some kind of weird bird. I guess. Notice how these items can wrap to align the start of the text? That&#x27;s just done so it looks neat and tidy.</li>
+<li>You could also use dashes, or whatever you like.</li>
+</ul>
+<h2 id="None">Compact lists with hard wrap</h2>
+<ul>
+<li>This is the first item in the list. The other items that follow will be hard wrapped and compacted.</li>
+<li>Second item. Here it is!</li>
+<li>Finally the third item. The third item also takes up more than one line.</li>
+</ul>
+<h2 id="None">Compact list with soft wrap</h2>
+<p>There really shouldn&#x27;t be a problem here. Text editors with word wrap on are going to have a problem rendering this correctly in plain text. But that&#x27;s OK, I think.</p>
+<ul>
+<li>This is the first item in the list. The other items that follow will be hard wrapped and compacted.</li>
+<li>Second item. Here it is!</li>
+<li>Finally the third item. The third item also takes up more than one line.</li>
+</ul>
+<h2 id="None">Different prefixes</h2>
+<p>The letter o.</p>
+<ul>
+<li>Eggs</li>
+<li>Milk</li>
+<li>Cheese</li>
+</ul>
+<p>An asterisk, although I hate this one.</p>
+<ul>
+<li>Eggs</li>
+<li>Milk</li>
+<li>Cheese</li>
+</ul>
+<p>A number with a period.</p>
+<ol>
+<li>Eggs</li>
+<li>Milk</li>
+<li>Cheese</li>
+</ol>
+<p>A letter with a period</p>
+<ol>
+<li>Eggs</li>
+<li>Milk</li>
+<li>Cheese</li>
+</ol>
+<h2 id="None">Unhanded Edge Cases</h2>
+<p>mixed prefix lists</p>
+<ul>
+<li>eggs b. milk 3. cheese o  tacos</li>
+</ul>
+</section>
+</article></body></html>
