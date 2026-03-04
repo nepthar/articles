@@ -40,6 +40,9 @@ class Element:
     ret.extend(f" |{s.text}" for s in self.spans)
     return '\n'.join(ret)
 
+  def __eq__(self, other):
+    return type(self) == type(other) and self.spans == other.spans
+
   def __str__(self):
     return f'{self.__class__.__name__}({self.preview()})'
 
@@ -76,6 +79,10 @@ class BlockElement(Element):
     self.directive = directive
     self.args = args
 
+  def __eq__(self, other):
+    return super().__eq__(other) and self.directive == other.directive \
+        and self.args == other.args
+
 
 class MetadataElement(Element):
   tag = 'metadata'
@@ -96,6 +103,9 @@ class TitleElement(Element):
   @property
   def tag(self):
     return f"h{self.level}"
+
+  def __eq__(self, other):
+    return super().__eq__(other) and self.level == other.level
 
   def __str__(self):
     return f"TitleElement(lvl={self.level})"
@@ -119,6 +129,10 @@ class ListElement(Element):
     super().__init__(spans)
     self.order_type = order_type
     self.items = items
+
+  def __eq__(self, other):
+    return type(self) == type(other) and self.items == other.items \
+        and self.order_type == other.order_type
 
   def ordered(self):
     return self.order_type is not None

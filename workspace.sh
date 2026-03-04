@@ -11,6 +11,10 @@ articles.test-basic() {
   python3 ./src -o ./basic_output.html ./samples/basic.article
 }
 
+articles.test() {
+  python3 ./test/run.py
+}
+
 articles.unused-code()
 {
   python3 -m vulture src/__main__.py

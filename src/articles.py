@@ -41,6 +41,9 @@ class Section:
     self.slug = None
     self.elements = []
 
+  def __eq__(self, other):
+    return isinstance(other, Section) and self.elements == other.elements
+
   def __repr__(self):
     if self.elements:
       return f'<Section {self.elements[0].preview()}>'
@@ -56,6 +59,10 @@ class Article:
   @staticmethod
   def empty():
     return Article({},[],[])
+
+  def __eq__(self, other):
+    return isinstance(other, Article) and self.meta == other.meta \
+        and self.sections == other.sections
 
   @property
   def title(self):

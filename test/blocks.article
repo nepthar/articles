@@ -1,0 +1,11 @@
+Blocks Test
+
+  Before blocks.
+
+    A block with no directive.
+    It has two lines.
+
+  Between.
+
+    code: python
+    print("hello")

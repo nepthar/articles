@@ -68,6 +68,10 @@ class Span:
     else:
       return self.text[:16] + '...'
 
+  def __eq__(self, other):
+    return isinstance(other, Span) and self.text == other.text \
+        and self.style == other.style and self.link == other.link
+
   def __repr__(self):
     return f'Span({self.preview()})'
 
