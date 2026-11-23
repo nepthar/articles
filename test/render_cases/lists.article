@@ -1,0 +1,11 @@
+title: Lists
+
+   - plain item
+   - item with *style* and a [link](https://l.example)
+
+   1. first
+   2. second
+      continues here
+
+   a. alpha
+   b. beta

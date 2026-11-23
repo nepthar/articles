@@ -85,7 +85,7 @@ class ArticleBuilder(Handler):
       self.finish_section()
     else:
       # Apply styling to the element's spans
-      if hasattr(e, 'spans') and e.spans:
+      if e.spans and getattr(e, 'directive', 'note') == 'note':
         styled_spans = []
         for span in e.spans:
           styled_spans.extend(self.stylizer.apply(span))

@@ -1,61 +1,112 @@
 #!/usr/bin/env python3
 """
-Process all sample articles and generate HTML files.
+Render every sample, brainstorm and render-test article into output/, write an
+index page linking each one next to its source, and open it in a browser.
+
+  python3 process_samples.py            render, then open output/index.html
+  python3 process_samples.py --no-open  render only
 """
 
-import os
+import argparse
+import html
+import shutil
+import subprocess
 import sys
-import glob
-import logging
-from src.__main__ import create_pipeline
+import webbrowser
+from pathlib import Path
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "output"
+SOURCES = ["samples", "brainstorm", "test/render_cases"]
+FONTS = ROOT.parent / "tufte-css" / "et-book"
 
-def process_article(input_file, output_dir):
-    """Process a single article file and generate HTML output."""
-    basename = os.path.basename(input_file)
-    name, _ = os.path.splitext(basename)
-    output_file = os.path.join(output_dir, f"{name}.html")
-    
-    logger.info(f"Processing {input_file} -> {output_file}")
-    
-    pipeline = create_pipeline(output_file)
-    
-    try:
-        with open(input_file, 'r') as f:
-            pipeline.process(f)
-        return True
-    except Exception as e:
-        logger.error(f"Error processing {input_file}: {e}")
-        return False
 
-def main():
-    # Create output directory if it doesn't exist
-    output_dir = os.path.join(os.path.dirname(__file__), "output")
-    os.makedirs(output_dir, exist_ok=True)
-    
-    # Get all .article files in the samples directory
-    samples_dir = os.path.join(os.path.dirname(__file__), "samples")
-    article_files = glob.glob(os.path.join(samples_dir, "*.article"))
-    
-    if not article_files:
-        logger.error(f"No article files found in {samples_dir}")
-        return 1
-    
-    logger.info(f"Found {len(article_files)} article files")
-    
-    # Process each article file
-    success_count = 0
-    for article_file in article_files:
-        if process_article(article_file, output_dir):
-            success_count += 1
-    
-    logger.info(f"Processed {success_count} of {len(article_files)} articles successfully")
-    logger.info(f"Output files are in {output_dir}")
-    
-    return 0 if success_count == len(article_files) else 1
+def render(article: Path) -> tuple[Path, str | None]:
+  """Render one article; return its output path and an error, if any."""
+  rel = article.relative_to(ROOT)
+  out = OUTPUT / f"{str(rel.parent).replace('/', '-')}-{article.stem}.html"
+  done = subprocess.run(
+    [sys.executable, str(ROOT / "src"), "-o", str(out), str(article)],
+    capture_output=True,
+    text=True,
+  )
+  if done.returncode:
+    lines = done.stderr.strip().splitlines()
+    return out, lines[-1] if lines else f"exit {done.returncode}"
+  return out, None
+
+
+def index(results) -> str:
+  rows = []
+  for folder in SOURCES:
+    rows.append(f"<h2>{html.escape(folder)}</h2><ul>")
+    for article, out, error in results:
+      if str(article.relative_to(ROOT).parent) != folder:
+        continue
+      src = f"../{article.relative_to(ROOT)}"
+      name = html.escape(article.name)
+      if error:
+        rows.append(
+          f'<li><a href="{src}">{name}</a> &mdash; '
+          f"<b>failed:</b> {html.escape(error)}</li>"
+        )
+      else:
+        rows.append(
+          f'<li><a href="{out.name}">{name}</a> '
+          f'<small>(<a href="{src}">source</a>)</small></li>'
+        )
+    rows.append("</ul>")
+  body = "\n".join(rows)
+  return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Articles samples</title>
+  <link rel="stylesheet" href="tufte.css"/>
+</head>
+<body>
+<article>
+<h1>Articles samples</h1>
+<p class="subtitle">Rendered by process_samples.py</p>
+<section>
+{body}
+</section>
+</article>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+  parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+  parser.add_argument("--no-open", action="store_true", help="Don't open a browser")
+  args = parser.parse_args()
+
+  OUTPUT.mkdir(exist_ok=True)
+  shutil.copy(ROOT / "tufte.css", OUTPUT / "tufte.css")
+  if FONTS.is_dir():
+    shutil.copytree(FONTS, OUTPUT / "et-book", dirs_exist_ok=True)
+  else:
+    print(f"note: no fonts at {FONTS}; pages fall back to Palatino/Georgia")
+
+  results = []
+  for folder in SOURCES:
+    for article in sorted((ROOT / folder).glob("*.article")):
+      out, error = render(article)
+      results.append((article, out, error))
+      status = "FAIL" if error else "ok  "
+      line = f"{status} {article.relative_to(ROOT)} -> {out.relative_to(ROOT)}"
+      print(f"{line}\n     {error}" if error else line)
+
+  page = OUTPUT / "index.html"
+  page.write_text(index(results))
+  failed = sum(1 for _, _, e in results if e)
+  print(f"\n{len(results) - failed} rendered, {failed} failed. Index: {page}")
+
+  if not args.no_open:
+    webbrowser.open(page.as_uri())
+  return 1 if failed else 0
+
 
 if __name__ == "__main__":
-    sys.exit(main()) 
+  sys.exit(main())

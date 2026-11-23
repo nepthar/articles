@@ -1,0 +1,11 @@
+title: Inline <Styles> & Escaping
+
+  Plain *italic*, **bold**, _also italic_, __also bold__, ~~struck~~ and
+  `code <tag>` sit next to punctuation: *end*.
+
+  Links: [one](https://a.example/?x=1&y=2) and [two](https://b.example).
+  A [label] with no note stays literal, as does [sic].
+
+  Escaping: 1 < 2 && "quotes" stay safe.
+
+  A [label] before [a link](https://c.example) keeps both apart.

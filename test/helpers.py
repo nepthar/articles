@@ -6,7 +6,8 @@ from pipeline import Pipeline, RightStripCharacters
 from decoders import FrameDecoder
 from articles import Article, Section, ArticleBuilder
 from elements import ParagraphElement, TitleElement, BlockElement, ListElement, CommentElement
-from text import Span, NoopStyleizer
+from text import Span, NoopStyleizer, InlineMarkdownStyleizer
+from render import SimpleHTMLRenderer
 
 
 def parse(text):
@@ -19,6 +20,18 @@ def parse(text):
     ])
     results = pipeline.process(text.splitlines())
     return results[0]
+
+
+def render(text):
+    """Render a string of article text to the HTML that --fragment writes."""
+    pipeline = Pipeline([
+        RightStripCharacters,
+        LineFramer(),
+        FrameDecoder(),
+        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
+        SimpleHTMLRenderer(fragment=True),
+    ])
+    return ''.join(f"{line}\n" for line in pipeline.process(text.splitlines()))
 
 
 def span(text): return Span(text)

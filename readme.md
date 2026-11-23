@@ -10,6 +10,8 @@ Run it:
 python3 ./src -o output.html samples/basic.article
 ```
 
+`--fragment` writes only the `<article>`, for embedding in a page of your own.
+
 The `workspace.sh` file has a `articles.test-basic` convenience command.
 
 
@@ -58,11 +60,30 @@ Blocks (4-space indent) can declare a directive on their first line: `directive:
 The directive controls how the block is rendered. Currently recognized:
 
 - `code: language` — code block
-- `quote:` — blockquote
-- `table:` — tabular data (space-aligned columns)
+- `quote:` — blockquote; a line starting with `- ` is the attribution
+- `note: [label]` — the text of a sidenote, placed where `[label]` appears in
+  a paragraph or list item. Without a label (or with a label nothing refers
+  to), it becomes an unnumbered margin note beside the paragraph above it.
+- `table:` — tabular data (future)
 - `tex:` — LaTeX (future)
 
 Unrecognized directives fall back to a preformatted block.
+
+A block may contain blank lines. After a blank line, a directive line starts a
+new block, so blocks can be stacked:
+
+```
+    quote:
+    One quote.
+      - Someone
+
+    quote:
+    Another.
+      - Someone else
+```
+
+A `[label]` with no matching `note:` block is left as written, so `[sic]` is
+safe.
 
 
 ## Source Layout
@@ -84,7 +105,9 @@ src/
 samples/          Working .article files for manual testing.
 spec/             Original spec (spec.txt, written in Articles format — mostly complete).
 brainstorm/       Scratch files. Not part of the spec or test suite.
-test/             Test scaffolding. No runnable tests yet.
+test/             `python3 test/run.py`. name.article + name.py compare the parsed
+                  Article; render_cases/name.article + name.html compare the
+                  --fragment HTML. Read a new snapshot before saving it.
 todo.md           Prioritized bug and improvement list.
 ```
 
@@ -114,11 +137,8 @@ The pipeline is assembled in `__main__.py:create_pipeline()`.
 
 ## Current Status
 
-Core parsing (framing, decoding, article model) works well. The rendering layer has
-several known bugs — see `todo.md` for the full list. The most impactful ones:
-
-- Inline styling (bold, italic, etc.) renders broken HTML due to a one-character bug
-  in `render.py:169`
-- Element IDs all render as `None` due to a pipeline stage ordering issue
-- Comments render as error blocks instead of being suppressed
-- All block directives render identically regardless of type
+Parsing and HTML rendering work for titles, paragraphs, lists, comments,
+inline styles and links, and the `code`, `quote` and `note` blocks. Output
+follows Tufte CSS conventions: `h1` for the article title, `h2`/`h3` for
+major/minor headings, `<section>` per major section, a `subtitle` metadata
+line as `p.subtitle`. See `todo.md` for what's left.

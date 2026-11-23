@@ -1,0 +1,23 @@
+title: Notes
+
+  Hobbits[hobbits] are small, and elves[elves] are tall.
+
+    note: [hobbits]
+    Hobbits like *second breakfast* and
+    [maps](https://m.example).
+
+    note: [elves]
+    Elves do not.
+
+  A paragraph with a margin note.
+
+    note:
+    An unnumbered aside.
+
+    note: [orphan]
+    Nothing refers to this, so it is a margin note too.
+
+   - a list, then a margin note
+
+    note:
+    After a list, the note gets its own paragraph.

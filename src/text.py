@@ -46,7 +46,8 @@ Styles = {s.ident: s for s in [
   Style('sup', 'superscript'),
   Style('smcaps', 'small caps'),
   Style('var', 'inline variable or keyword'),
-  Style('l', 'link')
+  Style('l', 'link'),
+  Style('ref', 'note marker'),
 ]}
 
 class Span:
@@ -109,7 +110,9 @@ class InlineMarkdownStyleizer(Stylizer):
     # Inline code with backticks: `code`
     (r'`(.*?)`', ['var']),
     # Links with markdown format: [text](url)
-    (r'\[(.*?)\]\((.*?)\)', ['l']),
+    (r'\[([^\]]*)\]\(([^)]*)\)', ['l']),
+    # Note markers: [label], answered by a `note: [label]` block
+    (r'\[([\w-]+)\](?!\()', ['ref']),
   ]
   
   def __init__(self):

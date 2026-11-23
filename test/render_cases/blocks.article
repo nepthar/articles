@@ -1,0 +1,21 @@
+title: Blocks
+
+    code: python
+    if a < b and **not styled**:
+        print("x")
+
+    return 1
+
+    quote:
+    I do not paint things, I paint only the
+    differences between things.
+      - Henri Matisse
+
+    quote:
+    A second, stacked quote.
+
+    Just a plain block.
+    Two lines & <angles>.
+
+    table: 2x2
+    a  b

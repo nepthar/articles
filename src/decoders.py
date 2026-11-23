@@ -85,6 +85,8 @@ class BlockDecoder(Decoder):
     if dmatch:
       (directive, _, args) = dmatch.groups()
       spans = spans[1:]
+      if directive == 'note':
+        spans = collect_prose([s.text for s in spans])
 
     be = BlockElement(directive, args, spans)
     return [be]
@@ -148,12 +150,22 @@ class ListDecoder(Decoder):
         if not pattern:
             return [InvalidElement(collect_poetry(frame.lines))]
 
+        lists = []
         for line in frame.lines:
             if not line:
                 self._finish_item()
                 continue
 
             match = pattern.regex.match(line)
+            other = None if match else self._find_item_pattern(line)
+            if other:
+                # A different marker starts a new list.
+                self._finish_item()
+                lists.append(ListElement(self.items, order_type=pattern.order_type))
+                self.items = []
+                pattern = other
+                match = pattern.regex.match(line)
+
             if match:
                 self._finish_item()
                 self.current_item.append(line[match.end() :])
@@ -161,7 +173,8 @@ class ListDecoder(Decoder):
                 self.current_item.append(line.strip())
 
         self._finish_item()
-        return [ListElement(self.items, order_type=pattern.order_type)]
+        lists.append(ListElement(self.items, order_type=pattern.order_type))
+        return lists
 
 
 class FrameDecoder(Handler):

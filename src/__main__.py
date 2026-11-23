@@ -59,7 +59,7 @@ class FileWriter(Handler):
     return []
 
 
-def create_pipeline(output_file=None):
+def create_pipeline(output_file=None, fragment=False):
     """Create the main processing pipeline"""
     handlers = [
         RightStripCharacters,
@@ -67,7 +67,7 @@ def create_pipeline(output_file=None):
         FrameDecoder(),
         IdentifyElements(),
         ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-        SimpleHTMLRenderer(),
+        SimpleHTMLRenderer(fragment=fragment),
     ]
 
     if output_file:
@@ -82,6 +82,7 @@ def main():
   parser = argparse.ArgumentParser(description='Process article files into HTML')
   parser.add_argument('input_file', help='Input article file')
   parser.add_argument('-o', '--output', help='Output HTML file')
+  parser.add_argument('--fragment', action='store_true', help='Write only the <article>, without the page around it')
   parser.add_argument('-d', '--debug', action='store_true', help='Enable debug logging')
   
   args = parser.parse_args()
@@ -100,7 +101,7 @@ def main():
     # Default output file is the same name with .html extension
     output_file = os.path.splitext(input_file)[0] + '.html'
   
-  pipeline = create_pipeline(output_file)
+  pipeline = create_pipeline(output_file, fragment=args.fragment)
   
   with open(input_file) as file:
     result = pipeline.process(file)

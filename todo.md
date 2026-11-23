@@ -37,7 +37,7 @@ Bugs (broken right now)
 Polish / Incomplete Features
 -----------------------------
 
-[ ] Block directive dispatch in the renderer
+[x] Block directive dispatch in the renderer
     All block directives (code, tex, table, quote) produce the same
     `<h3>Block Element</h3><pre>...</pre>` output. The directive is parsed
     correctly but ignored at render time. At minimum: code -> <pre><code>,
@@ -75,7 +75,5 @@ Future / Extensions
     Parse the space-aligned table syntax in block bodies and render as
     proper HTML <table>.
 
-[ ] Consider adding tests
-    The test/ directory has some structure but no runnable tests. Even a few
-    integration tests (input .article -> expected HTML snapshot) would catch
-    regressions.
+[x] Consider adding tests
+    Parse tests and HTML snapshot tests run with `python3 test/run.py`.

@@ -120,11 +120,22 @@ class ParagraphFrame(Frame):
 class BlockFrame(Frame):
   Prefixes = ['    ']
   MaxEmptyLines = 4
+  # After a blank line, a directive line such as `quote:` starts a new block.
+  DirectiveLine = re.compile(r"^ {4}\w+:( .*)?$")
+
+  def belongs(self, line):
+    if self.empty_count and self.DirectiveLine.match(line):
+      return False
+    return super().belongs(line)
 
 
 class ListFrame(Frame):
   Prefixes = [' ' * 3, ' ' * 5, ' ' * 6]
   MaxEmptyLines = 1
+  BlockLine = re.compile(r"^ {4}\S")
+
+  def belongs(self, line):
+    return super().belongs(line) and not self.BlockLine.match(line)
 
 
 class PossibleFrame(Frame):

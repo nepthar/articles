@@ -7,7 +7,8 @@ src_dir = test_dir.parent / 'src'
 sys.path.insert(0, str(src_dir))
 sys.path.insert(0, str(test_dir))
 
-from helpers import parse
+from helpers import parse, render
+import difflib
 import importlib.util
 
 
@@ -54,6 +55,21 @@ def run_tests():
         else:
             print(f"FAIL  {py_file.stem}")
             show_diff(actual, expected)
+            failed += 1
+
+    for html_file in sorted((test_dir / 'render_cases').glob('*.html')):
+        name = f"render_cases/{html_file.stem}"
+        expected = html_file.read_text()
+        actual = render(html_file.with_suffix('.article').read_text())
+        if actual == expected:
+            print(f"PASS  {name}")
+            passed += 1
+        else:
+            print(f"FAIL  {name}")
+            diff = difflib.unified_diff(
+                expected.splitlines(), actual.splitlines(),
+                'expected', 'actual', lineterm='')
+            print('\n'.join(f"  {line}" for line in diff))
             failed += 1
 
     print(f"\n{passed} passed, {failed} failed")
