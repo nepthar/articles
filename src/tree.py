@@ -74,7 +74,7 @@ class TreeRenderer(Handler):
         self.spans(7, e.spans)
       case BlockElement():
         args = f" {e.args}" if e.args else ''
-        becomes = {'code': 'code panel', 'quote': 'blockquote'}.get(e.directive, 'fixed-width <pre>')
+        becomes = {'code': 'code panel', 'quote': 'blockquote', 'image': 'figure'}.get(e.directive, 'fixed-width <pre>')
         name = 'no directive' if e.directive == 'unknown' else f"{e.directive}:{args}"
         self.write(2, f"{where}block ({name}) -> {becomes}")
         for s in e.spans:

@@ -211,6 +211,12 @@ class LineFramer(Handler):
         out.append(gap)
       self.frame = self._nextFrame(line)
       self.frame.start = self.lineno
+      # A frame that allows one blank line (a list) ends on the second; the
+      # blank line it kept still counts toward a section break.
+      if isinstance(self.frame, EmptyFrame) and ret and not isinstance(ret, EmptyFrame) \
+          and ret.empty_count == 1:
+        self.frame.empty_count += 1
+        self.frame.start -= 1
 
     self.frame.add(line)
     return out

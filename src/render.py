@@ -231,6 +231,13 @@ class SimpleHTMLRenderer(Renderer):
                 lang = f' class="language-{html.escape(e.args)}"' if e.args else ''
                 code = html.escape("\n".join(lines))
                 self.write(f'<pre class="code"><code{lang}>{code}</code></pre>')
+            case 'image':
+                # `image: src`, then lines describing it: the alt text, and a
+                # caption Tufte CSS sets in the margin.
+                src = html.escape((e.args or '').strip())
+                text = html.escape(' '.join(line.strip() for line in lines if line.strip()))
+                caption = f"<figcaption>{text}</figcaption>" if text else ''
+                self.write(f'<figure><img src="{src}" alt="{text}"/>{caption}</figure>')
             case 'quote':
                 paras, footer = [[]], []
                 for line in lines:

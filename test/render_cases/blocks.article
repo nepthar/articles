@@ -23,3 +23,9 @@ title: Blocks
     quote:
     Another quote.
       ~ Someone, with a tilde
+
+    image: /media/a.jpg
+    A picture of <one> thing,
+    on two lines.
+
+    image: /media/b.gif

@@ -127,7 +127,7 @@ def element_label(e, renderer):
     case BlockElement():
       if e.directive == 'unknown':
         return "block, no directive", "<pre>"
-      becomes = {'code': '<pre class="code">', 'quote': '<blockquote>'}
+      becomes = {'code': '<pre class="code">', 'quote': '<blockquote>', 'image': '<figure>'}
       args = f" {e.args}" if e.args else ''
       return f"block, {e.directive}:{args}", becomes.get(e.directive, '<pre> (directive not recognised)')
     case CommentElement():

@@ -113,6 +113,8 @@ The directive controls how the block is rendered. Currently recognized:
 - `note: [label]` — the text of a sidenote, placed where `[label]` appears in
   a paragraph or list item. Without a label (or with a label nothing refers
   to), it becomes an unnumbered margin note beside the paragraph above it.
+- `image: src` — a figure. The lines under it describe the image: they are
+  its alt text and its caption, which Tufte CSS sets in the margin.
 - `table:` — tabular data (future)
 - `tex:` — LaTeX (future)
 
