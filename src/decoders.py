@@ -192,6 +192,10 @@ class FrameDecoder(Handler):
 
     # TODO: Try/Catch -> invalid frame
     if dec:
-      return dec.decode(frame)
+      elements = dec.decode(frame)
     else:
-      return [UnknownElement(collect_poetry(frame.lines))]
+      elements = [UnknownElement(collect_poetry(frame.lines))]
+    end = frame.start + max(len(frame.lines), 1) - 1
+    for e in elements:
+      e.source = (frame.start, end)
+    return elements

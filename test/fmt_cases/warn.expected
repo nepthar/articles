@@ -1,0 +1,6 @@
+Warnings
+
+  A paragraph whose next line is indented four spaces:
+    this is not a block, it is more paragraph text.
+
+ This line has one space of indent.

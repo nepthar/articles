@@ -12,6 +12,27 @@ python3 ./src -o output.html samples/basic.article
 
 `--fragment` writes only the `<article>`, for embedding in a page of your own.
 
+## Checking an article
+
+`python3 src --tree FILE` prints what the parser made of a file instead of
+HTML: each section, and each element with its source lines, its type, what it
+becomes in HTML, and its text split into styled spans. When a page looks
+wrong, this shows whether the parser or the stylesheet is to blame.
+
+`python3 src/fmt.py FILE` prints the file in canonical form: paragraphs and
+list items wrapped at 100 columns (`--width N` to change it; RFCs use 72),
+one blank line between elements, two before a major heading. Titles,
+metadata, comments and blocks are kept as written. `--write` rewrites files
+in place and `--check` exits 1 if any need it. It also warns, with line
+numbers, about lines that will be read differently than they look, such as a
+4-space line inside a paragraph. Before writing, it parses its output again
+and refuses if the article's content would change.
+
+To see everything at once, `python3 process_samples.py` renders `samples/`,
+`brainstorm/` and `test/render_cases/` into `output/` with an index page and
+opens it. `--theme DIR` applies a folder of stylesheets on top of tufte.css,
+e.g. `--theme ~/Code/blog.nthr.io/theme` to preview the blog's look.
+
 The `workspace.sh` file has a `articles.test-basic` convenience command.
 
 
@@ -107,7 +128,9 @@ spec/             Original spec (spec.txt, written in Articles format — mostly
 brainstorm/       Scratch files. Not part of the spec or test suite.
 test/             `python3 test/run.py`. name.article + name.py compare the parsed
                   Article; render_cases/name.article + name.html compare the
-                  --fragment HTML. Read a new snapshot before saving it.
+                  --fragment HTML; fmt_cases/name.article + name.expected (and
+                  name.warnings) check fmt.py at width 40. Read a new snapshot
+                  before saving it.
 todo.md           Prioritized bug and improvement list.
 ```
 

@@ -15,6 +15,7 @@ class Frame:
   WhitespaceCheck = re.compile(r"\s.*")
 
   def __init__(self, prefix=None):
+    self.start = 1
     self.finished = False
     self.lines = []
     self.prefix = prefix
@@ -112,9 +113,15 @@ class CommentFrame(Frame):
 class TitleFrame(Frame):
   Prefixes = ['']
 
+  def belongs(self, line):
+    return super().belongs(line) and not line[:1].isspace()
+
 
 class ParagraphFrame(Frame):
   Prefixes = ['  ']
+
+  def belongs(self, line):
+    return super().belongs(line) and not line.startswith('  // ')
 
 
 class BlockFrame(Frame):
@@ -149,11 +156,18 @@ class PossibleFrame(Frame):
 
   def belongs(self, line):
     frames_belongs = [f for f in self.frames if f.belongs(line)]
-    if frames_belongs:
-      self.frames = frames_belongs
-      return True
-    else:
+    real_left = any(not isinstance(f, InvalidFrame) for f in self.frames)
+    real_belongs = any(not isinstance(f, InvalidFrame) for f in frames_belongs)
+    # Once a real candidate has been seen, the InvalidFrame fallback can't
+    # keep this frame going on its own: the real candidate's frame has ended.
+    if not frames_belongs or (real_left and not real_belongs):
       return False
+    # Metadata ends at its first non key: value line; it doesn't become a title.
+    if any(isinstance(f, MetadataFrame) and f.lines for f in self.frames) \
+        and not any(isinstance(f, MetadataFrame) for f in frames_belongs):
+      return False
+    self.frames = frames_belongs
+    return True
 
   def add(self, line):
     for frame in self.frames:
@@ -178,17 +192,28 @@ class LineFramer(Handler):
     self.prefix_map = LineFramer.prefix_map(fcs)
     self.frame = PossibleFrame([EmptyFrame(0), MetadataFrame(), TitleFrame('')])
     self.empty_count = 0
+    self.lineno = 0
 
   def handle(self, line):
     ret = None
+    self.lineno += 1
     self.empty_count = self.empty_count + 1 if line else 0
 
+    out = []
     if not self.frame.belongs(line):
       ret = self.frame.finish()
+      out = [ret] if ret else []
+      # A frame that allows blank lines (a block) drops its trailing ones, but
+      # two or more of them are still a section break.
+      if ret and not isinstance(ret, EmptyFrame) and ret.empty_count > 1:
+        gap = EmptyFrame(ret.empty_count).finish()
+        gap.start = self.lineno - ret.empty_count
+        out.append(gap)
       self.frame = self._nextFrame(line)
+      self.frame.start = self.lineno
 
     self.frame.add(line)
-    return [ret] if ret else []
+    return out
 
   def finish(self):
     ret = self.frame.finish()
@@ -205,7 +230,8 @@ class LineFramer(Handler):
       return EmptyFrame(self.empty_count)
 
     for pfx, frame_class in self.prefix_map:
-      if line.startswith(pfx):
+      # The empty prefix (titles) matches anything; it only takes unindented lines.
+      if line.startswith(pfx) and (pfx or not line[:1].isspace()):
         return frame_class(prefix=pfx)
 
     return InvalidFrame()

@@ -8,6 +8,7 @@ sys.path.insert(0, str(src_dir))
 sys.path.insert(0, str(test_dir))
 
 from helpers import parse, render
+from fmt import Formatter, content
 import difflib
 import importlib.util
 
@@ -71,6 +72,34 @@ def run_tests():
                 'expected', 'actual', lineterm='')
             print('\n'.join(f"  {line}" for line in diff))
             failed += 1
+
+    for case in sorted((test_dir / 'fmt_cases').glob('*.article')):
+        name = f"fmt_cases/{case.stem}"
+        text = case.read_text()
+        expected = case.with_suffix('.expected').read_text()
+        warnings_file = case.with_suffix('.warnings')
+        want_warnings = warnings_file.read_text() if warnings_file.exists() else ''
+        f = Formatter(40)
+        actual = f.format(text)
+        got_warnings = ''.join(f"{n}: {m}\n" for n, m in f.warnings)
+        problems = []
+        if actual != expected:
+            diff = difflib.unified_diff(expected.splitlines(), actual.splitlines(),
+                                        'expected', 'actual', lineterm='')
+            problems.append('\n'.join(f"  {line}" for line in diff))
+        if got_warnings != want_warnings:
+            problems.append(f"  warnings expected:\n{want_warnings}  got:\n{got_warnings}")
+        if Formatter(40).format(expected) != expected:
+            problems.append("  formatting the expected output again changes it")
+        if content(parse(text)) != content(parse(actual)):
+            problems.append("  formatting changed the article's content")
+        if problems:
+            print(f"FAIL  {name}")
+            print('\n'.join(problems))
+            failed += 1
+        else:
+            print(f"PASS  {name}")
+            passed += 1
 
     print(f"\n{passed} passed, {failed} failed")
     return failed

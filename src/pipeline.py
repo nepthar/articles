@@ -125,4 +125,8 @@ class Pipeline:
 
     return self.results
 
-RightStripCharacters = SimpleHandler(lambda x: x.rstrip('\r\n\t '), "RightStripCharacters")
+# Tabs are tab stops every 2 columns, so a tab is one paragraph indent and two
+# are a block indent.
+TabWidth = 2
+RightStripCharacters = SimpleHandler(
+  lambda x: x.rstrip('\r\n\t ').expandtabs(TabWidth), "RightStripCharacters")

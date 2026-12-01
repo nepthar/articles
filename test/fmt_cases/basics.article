@@ -1,0 +1,21 @@
+title: Formatter Basics
+date: 2026-11-24
+Heading Right Above
+  A paragraph that is long enough to need wrapping at forty columns, with a [link](https://example.com/a/long/path) and `inline code`.
+  // a comment stays as written, however long it happens to be.
+
+
+
+Lists
+
+   - a bullet item long enough to wrap onto a second line
+   - short
+
+   10. a numbered item whose wrapped text must not start a line with o so it stays put
+   11. next
+
+    code: python
+    def kept_exactly():   # spacing kept
+
+
+        return  1

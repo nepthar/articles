@@ -235,7 +235,7 @@ class SimpleHTMLRenderer(Renderer):
                 paras, footer = [[]], []
                 for line in lines:
                     stripped = line.strip()
-                    if stripped.startswith('- '):
+                    if stripped.startswith(('- ', '~ ')):
                         footer.append(html.escape(stripped[2:]))
                     elif stripped:
                         paras[-1].append(html.escape(stripped))

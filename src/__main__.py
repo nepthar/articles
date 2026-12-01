@@ -11,6 +11,7 @@ from articles import ArticleBuilder
 from render import *
 from debug import *
 from text import collect_prose, collect_poetry, InlineMarkdownStyleizer
+from tree import TreeRenderer
 
 import logging
 
@@ -78,11 +79,23 @@ def create_pipeline(output_file=None, fragment=False):
     return Pipeline(handlers)
 
 
+def tree_lines(file):
+    """The parsed article as the indented text TreeRenderer prints."""
+    return Pipeline([
+        RightStripCharacters,
+        LineFramer(),
+        FrameDecoder(),
+        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
+        TreeRenderer(),
+    ]).process(file)
+
+
 def main():
   parser = argparse.ArgumentParser(description='Process article files into HTML')
   parser.add_argument('input_file', help='Input article file')
   parser.add_argument('-o', '--output', help='Output HTML file')
   parser.add_argument('--fragment', action='store_true', help='Write only the <article>, without the page around it')
+  parser.add_argument('--tree', action='store_true', help='Print what the parser sees (sections, elements, source lines) instead of HTML')
   parser.add_argument('-d', '--debug', action='store_true', help='Enable debug logging')
   
   args = parser.parse_args()
@@ -96,6 +109,11 @@ def main():
     logger.error(f"Input file not found: {input_file}")
     return 1
   
+  if args.tree:
+    with open(input_file) as file:
+      print('\n'.join(tree_lines(file)))
+    return 0
+
   output_file = args.output
   if not output_file:
     # Default output file is the same name with .html extension

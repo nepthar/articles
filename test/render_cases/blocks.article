@@ -19,3 +19,7 @@ title: Blocks
 
     table: 2x2
     a  b
+
+    quote:
+    Another quote.
+      ~ Someone, with a tilde

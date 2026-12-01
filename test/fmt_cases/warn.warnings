@@ -1,0 +1,2 @@
+4: indented 4+ spaces inside a paragraph, so it is read as paragraph text; put a blank line above it to make it a block
+6: this indentation isn't one Articles knows (0 for titles, 2 for paragraphs, 3 for lists, 4 for blocks); it renders as an error
