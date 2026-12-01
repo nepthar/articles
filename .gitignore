@@ -3,3 +3,4 @@
 *.pyc
 src/.venv
 output/
+*.diagnose.html

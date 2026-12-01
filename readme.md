@@ -11,8 +11,28 @@ python3 ./src -o output.html samples/basic.article
 ```
 
 `--fragment` writes only the `<article>`, for embedding in a page of your own.
+`--meta` prints the article's metadata as JSON instead of HTML.
+
+With no file, or `-`, the article is read from stdin and the result goes to
+stdout, so another program can use Articles as a filter:
+
+```
+python3 ./src --fragment < post.article
+python3 ./src --meta < post.article
+```
 
 ## Checking an article
+
+`python3 src --diagnose FILE` writes `FILE.diagnose.html` (or `-o`) and prints
+its path. The page lists every source line with its number and its
+indentation drawn, a dot per space and an arrow per tab, in coloured bands.
+Each band is one element, labelled with what the parser took it for (title
+major or minor, paragraph, list, block and its directive, comment, metadata,
+section break) and the HTML it becomes. Lines `fmt` would warn about carry
+the warning. `--diagnose=frames` bands the lines by frame instead: how
+indentation alone grouped them, before anything read what they say. Start
+with elements; look at frames when an element is not what the indentation
+should have made.
 
 `python3 src --tree FILE` prints what the parser made of a file instead of
 HTML: each section, and each element with its source lines, its type, what it
@@ -41,10 +61,12 @@ The `workspace.sh` file has a `articles.test-basic` convenience command.
 Structure is entirely indentation-driven:
 
 ```
-article: My Title          <- metadata (key: value, at top of file only)
+title: My Title            <- metadata (key: value, at top of file only)
 author: J. Parker
 
-Preamble text goes here before the first heading. It's not indented.
+  Text before the first title is the preamble. It is indented
+  like any other paragraph.
+
 
 First Major Section        <- title: 0 spaces, unindented
 
@@ -66,10 +88,16 @@ Minor Section Title        <- minor title: also 0 spaces, but follows a
   // This is a comment.    <- comment: stripped from output
 ```
 
+**Unindented text is always a title**, including before the first heading.
+A first section with no title is the preamble.
+
+**Tabs** count as 2 columns, so one tab is a paragraph indent and two are a
+block indent. `fmt` rewrites them as spaces.
+
 **Section breaks:** A single blank line is a minor break (same section, new paragraph).
 Two consecutive blank lines start a new major section. The first title after a double
-blank line is rendered as a major heading (`h1`); subsequent titles in the same section
-are minor headings (`h2`).
+blank line is rendered as a major heading (`h2`); subsequent titles in the same section
+are minor headings (`h3`).
 
 See `samples/basic.article` for a full working example, and `spec/spec.txt` for the
 original spec document (itself written in Articles format).
@@ -119,6 +147,9 @@ src/
   articles.py     ArticleBuilder: groups Elements into Sections and Articles.
   render.py       SimpleHTMLRenderer: walks an Article and emits HTML.
   text.py         Span, Stylizer, collect_prose/collect_poetry, InlineMarkdownStyleizer.
+  diagnose.py     The --diagnose HTML page: source lines banded by element or frame.
+  tree.py         The --tree text view of the parsed article.
+  fmt.py          The formatter, and its warnings about misread lines.
   misc.py         KeyValue parser, utilities.
   debug.py        Debug handlers (SpyHandler wrappers, dumpers). Some are stale.
   blocks/         Planned extension point for custom block decoders. Currently empty.
