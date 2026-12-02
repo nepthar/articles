@@ -48,12 +48,12 @@ numbers, about lines that will be read differently than they look, such as a
 4-space line inside a paragraph. Before writing, it parses its output again
 and refuses if the article's content would change.
 
-To see everything at once, `python3 process_samples.py` renders `samples/`,
-`brainstorm/` and `test/render_cases/` into `output/` with an index page and
-opens it. `--theme DIR` applies a folder of stylesheets on top of tufte.css,
+To see everything at once, `python3 process_samples.py` renders `samples/`
+and `test/render_cases/` into `output/` with an index page and opens it. `--theme DIR` applies a folder of stylesheets on top of tufte.css,
 e.g. `--theme ~/Code/blorm/theme` to preview the blog's look.
 
-The `workspace.sh` file has a `articles.test-basic` convenience command.
+`workspace.sh` has convenience commands: `articles.test` runs the tests and
+`articles.test-basic` renders `samples/basic.article` into `output/`.
 
 
 ## The Format
@@ -99,8 +99,7 @@ Two consecutive blank lines start a new major section. The first title after a d
 blank line is rendered as a major heading (`h2`); subsequent titles in the same section
 are minor headings (`h3`).
 
-See `samples/basic.article` for a full working example, and `spec/spec.txt` for the
-original spec document (itself written in Articles format).
+See `samples/basic.article` for a full working example.
 
 
 ## Block Directives
@@ -152,19 +151,16 @@ src/
   diagnose.py     The --diagnose HTML page: source lines banded by element or frame.
   tree.py         The --tree text view of the parsed article.
   fmt.py          The formatter, and its warnings about misread lines.
-  misc.py         KeyValue parser, utilities.
-  debug.py        Debug handlers (SpyHandler wrappers, dumpers). Some are stale.
-  blocks/         Planned extension point for custom block decoders. Currently empty.
+  misc.py         KeyValue parser, for metadata lines.
 
 samples/          Working .article files for manual testing.
-spec/             Original spec (spec.txt, written in Articles format — mostly complete).
-brainstorm/       Scratch files. Not part of the spec or test suite.
 test/             `python3 test/run.py`. name.article + name.py compare the parsed
                   Article; render_cases/name.article + name.html compare the
                   --fragment HTML; fmt_cases/name.article + name.expected (and
                   name.warnings) check fmt.py at width 40. Read a new snapshot
                   before saving it.
-todo.md           Prioritized bug and improvement list.
+meta/             Editor support (Sublime Text syntax). See meta/readme.md.
+todo.md           What's left to do.
 ```
 
 
@@ -179,7 +175,6 @@ text lines
   → LineFramer                   groups lines into typed Frames
   → FrameDecoder                 converts each Frame to one or more Elements
   → ArticleBuilder               accumulates Elements into Sections into an Article
-  → IdentifyElements             assigns pids to items (currently misplaced, see todo)
   → SimpleHTMLRenderer           walks the Article and emits HTML strings
   → FileWriter / StdoutPrinter   writes output
 ```
@@ -194,7 +189,9 @@ The pipeline is assembled in `__main__.py:create_pipeline()`.
 ## Current Status
 
 Parsing and HTML rendering work for titles, paragraphs, lists, comments,
-inline styles and links, and the `code`, `quote` and `note` blocks. Output
+inline styles and links, and the `code`, `quote`, `note` and `image` blocks. Output
 follows Tufte CSS conventions: `h1` for the article title, `h2`/`h3` for
 major/minor headings, `<section>` per major section, a `subtitle` metadata
-line as `p.subtitle`. See `todo.md` for what's left.
+line as `p.subtitle`. A full page (without `--fragment`) links to `tufte.css`,
+which must sit next to the output file; a copy is in this folder. See
+`todo.md` for what's left.

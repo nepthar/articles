@@ -8,7 +8,7 @@ workspace="articles"
 # this file in a subshell.
 
 articles.test-basic() {
-  python3 ./src -o ./basic_output.html ./samples/basic.article
+  mkdir -p ./output && python3 ./src -o ./output/basic.html ./samples/basic.article
 }
 
 articles.test() {
@@ -17,5 +17,5 @@ articles.test() {
 
 articles.unused-code()
 {
-  python3 -m vulture src/__main__.py
+  python3 -m vulture src
 }

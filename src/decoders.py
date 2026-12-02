@@ -2,7 +2,7 @@ from text import collect_poetry, collect_prose
 from elements import BreakElement, InvalidElement, MetadataElement, CommentElement, TitleElement, ParagraphElement, BlockElement, ListElement, UnknownElement
 from framing import EmptyFrame, InvalidFrame, MetadataFrame, CommentFrame, TitleFrame, ParagraphFrame, BlockFrame, ListFrame
 from pipeline import Handler
-from misc import KeyValue, dmsg
+from misc import KeyValue
 
 import re
 
@@ -33,10 +33,6 @@ class EmptyDecoder(Decoder):
 
   def decode(self, frame):
     return [BreakElement(empty_count=frame.empty_count)]
-
-
-class BreakDecoder(Decoder):
-  FrameClass = BreakElement
 
 
 class InvalidDecoder(Decoder):
@@ -119,10 +115,6 @@ class ListDecoder(Decoder):
         ListItemPattern("star", r"\*", None),
         ListItemPattern("o", r"o", None),
     ]
-
-    @staticmethod
-    def to_regex(part):
-        return re.compile(r"^" + part + r"\s+")
 
     def __init__(self, patterns=None):
         self.patterns = patterns or self.ItemPatterns

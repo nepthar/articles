@@ -4,3 +4,4 @@
 src/.venv
 output/
 *.diagnose.html
+.claude/settings.local.json

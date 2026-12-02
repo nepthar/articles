@@ -44,7 +44,7 @@ The element made from lines indented 4 spaces. Its first line may be a directive
 _Avoid_: using "block" for elements in general
 
 **Directive**:
-A `name: args` first line of a block that says how to render it: `code:`, `quote:`, `note:`.
+A `name: args` first line of a block that says how to render it: `code:`, `quote:`, `note:`, `image:`.
 
 **Span**:
 A piece of an element's text with one set of inline styles.

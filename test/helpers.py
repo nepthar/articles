@@ -38,4 +38,4 @@ def span(text): return Span(text)
 def p(*texts): return ParagraphElement([Span(t) for t in texts])
 def h(text, level=1): return TitleElement([Span(text)], level=level)
 def section(*elements): s = Section(); s.elements = list(elements); return s
-def article(sections, meta={}): return Article(meta, [], list(sections))
+def article(sections, meta={}): return Article(meta, list(sections))

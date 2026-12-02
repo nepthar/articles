@@ -60,9 +60,6 @@ class Span:
   def is_plain(self):
     return len(self.style) == 0 and self.link is None
 
-  def is_empty(self):
-    return len(self.text) == 0
-
   def preview(self):
     if len(self.text) < 16:
       return self.text
@@ -78,9 +75,6 @@ class Span:
 
 
 class Stylizer:
-  # The
-  Priority = 100
-
   """ Takes a Span and generates a list of Spans, optionally styled """
   def apply(self, span):
     raise NotImplementedError

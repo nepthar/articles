@@ -7,11 +7,9 @@ import json
 from framing import LineFramer
 from pipeline import Handler, SimpleHandler, Pipeline, RightStripCharacters
 from decoders import FrameDecoder
-from elements import IdentifyElements, TitleElement, BreakElement, ListElement
 from articles import ArticleBuilder
-from render import *
-from debug import *
-from text import collect_prose, collect_poetry, InlineMarkdownStyleizer
+from render import SimpleHTMLRenderer
+from text import InlineMarkdownStyleizer
 from tree import TreeRenderer
 from diagnose import diagnose, Modes
 
@@ -22,27 +20,7 @@ logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
-DebugPrinter = SimpleHandler(lambda x: print(x.debug()), "DebugPrinter")
 StdoutPrinter = SimpleHandler(lambda x: print(x), "StdoutPrinter")
-
-class ElementsPrinter(SimpleHandler):
-  @staticmethod
-  def function(element):
-    print(f"{element.pid}: {element.attrs}")
-
-
-class ItemClassFilter(Handler):
-  def __init__(self, klass):
-    self.klass = klass
-
-  def handle(self, thing):
-    if isinstance(thing, self.klass):
-      return [thing]
-    else:
-      return []
-
-  def finish(self):
-    return []
 
 
 class FileWriter(Handler):
@@ -68,7 +46,6 @@ def create_pipeline(output_file=None, fragment=False):
         RightStripCharacters,
         LineFramer(),
         FrameDecoder(),
-        IdentifyElements(),
         ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
         SimpleHTMLRenderer(fragment=fragment),
     ]

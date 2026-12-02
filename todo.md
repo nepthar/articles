@@ -1,79 +1,41 @@
 Todo
 ====
 
-Bugs to fix and improvements, roughly in priority order.
+What's left, roughly in priority order. Finished items are removed; see the
+git history for them.
 
 
-Bugs (broken right now)
------------------------
-
-[x] Fix closing tag bug in render.py
-    render.py:169 has `f"</{s}>"` where `s` is a style string like 'b',
-    but `s` is actually being formatted as the Span object repr. Should be
-    `f"</{style}>"`. One character fix. This is why the output contains
-    `</Span(bold)>` garbage in the rendered HTML.
-
-[x] Fix element IDs always rendering as "None"
-    IdentifyElements runs after ArticleBuilder and receives Article objects,
-    not individual elements. Article has self.tag = None, so it gets
-    pid = "None-0". The TitleElements inside sections never get a pid
-    assigned. Either move IdentifyElements before ArticleBuilder, or move ID
-    generation into the renderer as it walks section elements.
-
-[x] Fix CommentElement rendering as "Unknown Element"
-    CommentElement has no case in renderBody(). It falls through to the
-    catch-all Element() case and renders as an error block. Add a
-    `case CommentElement()` branch (suppress output entirely, per spec
-    intent) or render as styled aside.
-
-[x] Fix InlineMarkdownStyleizer pattern loop bug
-    text.py:125-146 iterates patterns sequentially but never resets
-    last_end between patterns. If a later pattern matches before last_end,
-    preceding text is skipped or duplicated. Fix: build a single combined
-    regex and match in one pass, using named groups to identify which
-    pattern matched.
-
-
-Polish / Incomplete Features
------------------------------
-
-[x] Block directive dispatch in the renderer
-    All block directives (code, tex, table, quote) produce the same
-    `<h3>Block Element</h3><pre>...</pre>` output. The directive is parsed
-    correctly but ignored at render time. At minimum: code -> <pre><code>,
-    quote -> <blockquote>.
-
-[ ] CSS: inject bundled style or document tufte.css dependency
-    render.py has a DefaultStyle string defined but never injected. The HTML
-    links to tufte.css which must exist separately. Either inject the bundled
-    style inline, or clearly document the dependency.
-
-[ ] Implement preamble handling
-    ArticleBuilder.preamble is initialized and passed to Article but never
-    populated. Content before the first section break goes into an unnamed
-    section instead. The preamble concept (content before the first heading)
-    is in the spec but not wired up.
-
-
-Dead / Broken Code to Clean Up
--------------------------------
-
-[ ] debug.py: ElementDumper references elem.kind (doesn't exist on Element)
-[ ] debug.py: HTMLFrameDumper references self.next from an old architecture
-[ ] misc.py: spy() has `if True:` hardcoded, always prints debug output
-
-
-Future / Extensions
---------------------
-
-[ ] Implement blocks/ extension point
-    src/blocks/__init__.py is empty. The block directive system is designed
-    for pluggable renderers but nothing is plugged in. Design a clean
-    interface for registering custom block handlers (e.g. code, table, tex).
+Features
+--------
 
 [ ] Table block renderer
-    Parse the space-aligned table syntax in block bodies and render as
-    proper HTML <table>.
+    `table:` blocks fall back to a preformatted block. Parse the
+    space-aligned table syntax in block bodies and render as proper HTML
+    <table>.
 
-[x] Consider adding tests
-    Parse tests and HTML snapshot tests run with `python3 test/run.py`.
+[ ] Notice blocks
+    An `attn:` block that stands out, with an optional theme (warning,
+    danger) and an emoji as its icon.
+
+[ ] `tex:` block renderer
+    Named in the readme as a future directive; also falls back to a
+    preformatted block.
+
+[ ] Roman numeral list markers
+    decoders.py ListDecoder.ItemPatterns has a TODO for them.
+
+[ ] Pluggable block directives
+    Directives are a `match` in render.py renderBlock. If more are added,
+    design a clean interface for registering custom block handlers instead.
+
+
+Robustness
+----------
+
+[ ] FrameDecoder: a decoder that raises should produce an InvalidElement
+    decoders.py FrameDecoder.handle has a TODO for this. Today the
+    exception ends the run.
+
+[ ] ListDecoder builds `InvalidElement("Empty list frame")` with a string
+    Element asserts its spans are a list, so that path would raise if it
+    were ever reached.

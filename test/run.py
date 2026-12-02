@@ -36,7 +36,7 @@ def run_tests():
     passed = failed = 0
 
     for py_file in sorted(test_dir.glob('*.py')):
-        if py_file.stem in ('helpers', 'article', 'run'):
+        if py_file.stem in ('helpers', 'run'):
             continue
         article_file = py_file.with_suffix('.article')
         if not article_file.exists():

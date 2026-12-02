@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Render every sample, brainstorm and render-test article into output/, write an
+Render every sample and render-test article into output/, write an
 index page linking each one next to its source, and open it in a browser.
 
   python3 process_samples.py                 plain Tufte CSS, then open the index
@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "output"
-SOURCES = ["samples", "brainstorm", "test/render_cases"]
+SOURCES = ["samples", "test/render_cases"]
 FONTS = ROOT.parent / "tufte-css" / "et-book"
 
 
