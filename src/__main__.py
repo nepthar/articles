@@ -4,12 +4,8 @@ import os
 import argparse
 import json
 
-from framing import LineFramer
-from pipeline import Handler, SimpleHandler, Pipeline, RightStripCharacters
-from decoders import FrameDecoder
-from articles import ArticleBuilder
+from parse import parse
 from render import SimpleHTMLRenderer
-from text import InlineMarkdownStyleizer
 from tree import TreeRenderer
 from diagnose import diagnose, Modes
 
@@ -20,70 +16,12 @@ logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
-StdoutPrinter = SimpleHandler(lambda x: print(x), "StdoutPrinter")
-
-
-class FileWriter(Handler):
-  def __init__(self, output_path):
-    self.output_path = output_path
-    self.content = []
-    
-  def handle(self, content):
-    self.content.append(content)
-    return []
-    
-  def finish(self):
-    with open(self.output_path, 'w') as f:
-      for line in self.content:
-        f.write(str(line) + '\n')
-    logger.info(f"Output written to {self.output_path}")
-    return []
-
-
-def create_pipeline(output_file=None, fragment=False):
-    """Create the main processing pipeline"""
-    handlers = [
-        RightStripCharacters,
-        LineFramer(),
-        FrameDecoder(),
-        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-        SimpleHTMLRenderer(fragment=fragment),
-    ]
-
-    if output_file:
-        handlers.append(FileWriter(output_file))
-    else:
-        handlers.append(StdoutPrinter)
-
-    return Pipeline(handlers)
-
-
-def tree_lines(file):
-    """The parsed article as the indented text TreeRenderer prints."""
-    return Pipeline([
-        RightStripCharacters,
-        LineFramer(),
-        FrameDecoder(),
-        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-        TreeRenderer(),
-    ]).process(file)
-
-
 def read_source(input_file):
   """The article's text, from a file or from stdin ('-' or no file)."""
   if input_file in (None, '-'):
     return sys.stdin.read()
   with open(input_file) as file:
     return file.read()
-
-
-def parse_article(text):
-  return Pipeline([
-    RightStripCharacters,
-    LineFramer(),
-    FrameDecoder(),
-    ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-  ]).process(text.splitlines())[0]
 
 
 def main():
@@ -112,11 +50,11 @@ def main():
   text = read_source(input_file)
 
   if args.meta:
-    print(json.dumps(parse_article(text).meta, indent=2, ensure_ascii=False))
+    print(json.dumps(parse(text).meta, indent=2, ensure_ascii=False))
     return 0
 
   if args.tree:
-    print('\n'.join(tree_lines(text.splitlines())))
+    print('\n'.join(TreeRenderer().render(parse(text))))
     return 0
 
   output_file = args.output
@@ -139,8 +77,15 @@ def main():
   if output_file == '-':
     output_file = None
 
-  pipeline = create_pipeline(output_file, fragment=args.fragment)
-  pipeline.process(text.splitlines())
+  lines = SimpleHTMLRenderer(fragment=args.fragment).render(parse(text))
+  if output_file:
+    with open(output_file, 'w') as f:
+      for line in lines:
+        f.write(line + '\n')
+    logger.info(f"Output written to {output_file}")
+  else:
+    for line in lines:
+      print(line)
 
   return 0
 

@@ -1,0 +1,39 @@
+article "Inline <Styles> & Escaping"
+  metadata
+    title: Inline <Styles> & Escaping
+
+  section 1  L3-11, no heading (preamble)
+    L3-4     paragraph
+              "Plain "
+              italic "italic"
+              ", "
+              bold "bold"
+              ", "
+              italic "also italic"
+              ", "
+              bold "also bold"
+              ", "
+              strike "struck"
+              " and "
+              code "code <tag>"
+              " sit next to punctuation: "
+              italic "end"
+              "."
+    L6-7     paragraph
+              "Links: "
+              link "one" -> https://a.example/?x=1&y=2
+              " and "
+              link "two" -> https://b.example
+              ". A "
+              marker [label] -> left as literal text: no note: [label] block
+              " with no note stays literal, as does "
+              marker [sic] -> left as literal text: no note: [sic] block
+              "."
+    L9       paragraph
+              "Escaping: 1 < 2 && \"quotes\" stay safe."
+    L11      paragraph
+              "A "
+              marker [label] -> left as literal text: no note: [label] block
+              " before "
+              link "a link" -> https://c.example
+              " keeps both apart."

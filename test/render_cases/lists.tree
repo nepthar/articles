@@ -1,0 +1,23 @@
+article "Lists"
+  metadata
+    title: Lists
+
+  section 1  L3-11, no heading (preamble)
+    L3-11    list, bullets, 2 items
+              item 1:
+                "plain item"
+              item 2:
+                "item with "
+                italic "style"
+                " and a "
+                link "link" -> https://l.example
+    L3-11    list, numbered, 2 items
+              item 1:
+                "first"
+              item 2:
+                "second continues here"
+    L3-11    list, lettered a., 2 items
+              item 1:
+                "alpha"
+              item 2:
+                "beta"

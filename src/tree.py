@@ -9,8 +9,8 @@ import json
 from elements import (
   BlockElement, CommentElement, ListElement, ParagraphElement, TitleElement,
 )
-from pipeline import Handler
-from render import SimpleHTMLRenderer
+import directives
+from render import heading_tag, slug
 
 
 def lines_of(e):
@@ -20,13 +20,13 @@ def lines_of(e):
   return f"L{start}" if start == end else f"L{start}-{end}"
 
 
-class TreeRenderer(Handler):
+class TreeRenderer:
   Indent = '  '
   StyleNames = {'b': 'bold', 'i': 'italic', 'u': 'underline', 'stk': 'strike', 'var': 'code', 'smcaps': 'smallcaps'}
 
   def __init__(self):
     self.out = []
-    self.html = SimpleHTMLRenderer()
+    self.notes = {}
 
   def write(self, depth, text):
     self.out.append(f"{self.Indent * depth}{text}")
@@ -37,7 +37,7 @@ class TreeRenderer(Handler):
     if 'l' in s.style:
       return f"link {text} -> {s.link}"
     if 'ref' in s.style:
-      found = s.text in self.html.notes
+      found = s.text in self.notes
       return f"marker [{s.text}] -> {'sidenote' if found else 'left as literal text: no note: [' + s.text + '] block'}"
     return f"{styles} {text}" if styles else text
 
@@ -50,8 +50,7 @@ class TreeRenderer(Handler):
     match e:
       case TitleElement():
         kind = 'major' if e.level == 1 else 'minor'
-        tag = self.html.HeadingLevel.get(e.level, 3)
-        self.write(2, f'{where}title, {kind} -> <h{tag} id="{self.html.slug(e.text())}">')
+        self.write(2, f'{where}title, {kind} -> <{heading_tag(e.level)} id="{slug(e.text())}">')
         self.spans(7, e.spans)
       case ParagraphElement():
         self.write(2, f"{where}paragraph")
@@ -63,18 +62,18 @@ class TreeRenderer(Handler):
           self.write(7, f"item {i}:")
           self.spans(8, item)
       case BlockElement() if e.directive == 'note':
-        label = self.html.noteLabel(e)
-        if label and label in self.html.refs:
-          what = f"text of sidenote [{label}]"
-        elif label:
-          what = f"margin note: nothing refers to [{label}]"
+        if e.placement == 'sidenote':
+          what = f"text of sidenote [{e.label}]"
+        elif e.label:
+          what = f"margin note: nothing refers to [{e.label}]"
         else:
           what = "margin note beside the element above"
         self.write(2, f"{where}block note -> {what}")
         self.spans(7, e.spans)
       case BlockElement():
         args = f" {e.args}" if e.args else ''
-        becomes = {'code': 'code panel', 'quote': 'blockquote', 'image': 'figure'}.get(e.directive, 'fixed-width <pre>')
+        directive = directives.find(e.directive)
+        becomes = directive.called if directive else 'fixed-width <pre>'
         name = 'no directive' if e.directive == 'unknown' else f"{e.directive}:{args}"
         self.write(2, f"{where}block ({name}) -> {becomes}")
         for s in e.spans:
@@ -87,8 +86,10 @@ class TreeRenderer(Handler):
         for s in e.spans:
           self.write(7, f"| {s.text}")
 
-  def handle(self, article):
-    self.html.collectNotes(article)
+  def render(self, article):
+    """The tree as a list of lines."""
+    self.out = []
+    self.notes = article.notes
     self.write(0, f"article {json.dumps(article.title, ensure_ascii=False)}")
     if article.meta:
       self.write(1, "metadata")
@@ -103,7 +104,4 @@ class TreeRenderer(Handler):
       self.write(1, f"section {n}  {span}{note}")
       for e in sec.elements:
         self.element(e)
-    return []
-
-  def finish(self):
     return self.out

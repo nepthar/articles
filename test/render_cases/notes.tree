@@ -1,0 +1,30 @@
+article "Notes"
+  metadata
+    title: Notes
+
+  section 1  L3-23, no heading (preamble)
+    L3       paragraph
+              "Hobbits"
+              marker [hobbits] -> sidenote
+              " are small, and elves"
+              marker [elves] -> sidenote
+              " are tall."
+    L5-7     block note -> text of sidenote [hobbits]
+              "Hobbits like "
+              italic "second breakfast"
+              " and "
+              link "maps" -> https://m.example
+              "."
+    L9-10    block note -> text of sidenote [elves]
+              "Elves do not."
+    L12      paragraph
+              "A paragraph with a margin note."
+    L14-15   block note -> margin note beside the element above
+              "An unnumbered aside."
+    L17-18   block note -> margin note: nothing refers to [orphan]
+              "Nothing refers to this, so it is a margin note too."
+    L20      list, bullets, 1 items
+              item 1:
+                "a list, then a margin note"
+    L22-23   block note -> margin note beside the element above
+              "After a list, the note gets its own paragraph."

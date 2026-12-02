@@ -7,10 +7,6 @@ workspace="articles"
 # commands prefixed with 'articles' will be run from the same dir as
 # this file in a subshell.
 
-articles.test-basic() {
-  mkdir -p ./output && python3 ./src -o ./output/basic.html ./samples/basic.article
-}
-
 articles.test() {
   python3 ./test/run.py
 }

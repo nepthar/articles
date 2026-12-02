@@ -1,11 +1,27 @@
 import html
 import re
 
+import directives
 from elements import TitleElement, ParagraphElement, ListElement, BlockElement, CommentElement, Element
-from pipeline import Handler
 
 
-class SimpleHTMLRenderer(Handler):
+# Tufte CSS uses h1 for the article title, h2 and h3 for sections.
+HeadingLevel = {1: 2, 2: 3}
+
+
+def heading_tag(level):
+    """The HTML tag a title of this level renders as."""
+    return f"h{HeadingLevel.get(level, 3)}"
+
+
+def slug(text):
+    """The id a title gets."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+class SimpleHTMLRenderer:
+    """Walks an Article and returns its HTML, a line at a time."""
+
     HeaderTemplate = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,36 +39,14 @@ class SimpleHTMLRenderer(Handler):
         'var': 'code',
     }
 
-    # Tufte CSS uses h1 for the article title, h2 and h3 for sections.
-    HeadingLevel = {1: 2, 2: 3}
-
-    NoteLabel = re.compile(r"^\[([\w-]+)\]$")
-
     def __init__(self, fragment=False):
         self.fragment = fragment
         self.written = []
         self.notes = {}
-        self.refs = set()
         self.margin_count = 0
 
     def write(self, part):
         self.written.append(part)
-
-    def noteLabel(self, e):
-        m = self.NoteLabel.match((e.args or '').strip())
-        return m.group(1) if m else None
-
-    def collectNotes(self, article):
-        for sec in article.sections:
-            for e in sec.elements:
-                if isinstance(e, BlockElement) and e.directive == 'note':
-                    label = self.noteLabel(e)
-                    if label:
-                        self.notes[label] = e
-                spans = e.spans if isinstance(e, ParagraphElement) else []
-                if isinstance(e, ListElement):
-                    spans = [s for item in e.items for s in item]
-                self.refs.update(s.text for s in spans if 'ref' in s.style)
 
     def sidenote(self, label):
         key = f"sn-{label}"
@@ -64,14 +58,13 @@ class SimpleHTMLRenderer(Handler):
     def marginnote(self, e):
         self.margin_count += 1
         key = f"mn-{self.margin_count}"
-        note = (f'<label for="{key}" class="margin-toggle">&#8853;</label>'
+        return (f'<label for="{key}" class="margin-toggle">&#8853;</label>'
                 f'<input type="checkbox" id="{key}" class="margin-toggle"/>'
                 f'<span class="marginnote">{self.spanText(e.spans)}</span>')
-        last = self.written[-1] if self.written else ''
-        if last.startswith('<p>') and last.endswith('</p>'):
-            self.written[-1] = last[:-4] + note + '</p>'
-        else:
-            self.write(f'<p>{note}</p>')
+
+    def marginnotes(self, e):
+        """The margin notes that hang on this element."""
+        return ''.join(self.marginnote(n) for n in e.margin_notes)
 
     def spanText(self, spans):
         parts = []
@@ -93,53 +86,25 @@ class SimpleHTMLRenderer(Handler):
             parts.append(text)
         return "".join(parts)
 
-    @staticmethod
-    def slug(text):
-        return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
     def renderBlock(self, e):
-        lines = [s.text for s in e.spans]
-        match e.directive:
-            case 'note':
-                if self.noteLabel(e) not in self.refs:
-                    self.marginnote(e)
-            case 'code':
-                lang = f' class="language-{html.escape(e.args)}"' if e.args else ''
-                code = html.escape("\n".join(lines))
-                self.write(f'<pre class="code"><code{lang}>{code}</code></pre>')
-            case 'image':
-                # `image: src`, then lines describing it: the alt text, and a
-                # caption Tufte CSS sets in the margin.
-                src = html.escape((e.args or '').strip())
-                text = html.escape(' '.join(line.strip() for line in lines if line.strip()))
-                caption = f"<figcaption>{text}</figcaption>" if text else ''
-                self.write(f'<figure><img src="{src}" alt="{text}"/>{caption}</figure>')
-            case 'quote':
-                paras, footer = [[]], []
-                for line in lines:
-                    stripped = line.strip()
-                    if stripped.startswith(('- ', '~ ')):
-                        footer.append(html.escape(stripped[2:]))
-                    elif stripped:
-                        paras[-1].append(html.escape(stripped))
-                    elif paras[-1]:
-                        paras.append([])
-                body = ''.join(f"<p>{' '.join(p)}</p>" for p in paras if p)
-                foot = f"<footer>{' '.join(footer)}</footer>" if footer else ''
-                self.write(f"<blockquote>{body}{foot}</blockquote>")
-            case _:
-                self.write(f"<pre>{html.escape(chr(10).join(lines))}</pre>")
+        if e.directive == 'note':
+            # A sidenote is written at its marker and a margin note with the
+            # paragraph it hangs on; only one standing alone is written here.
+            if e.placement == 'margin' and e.anchor is None:
+                self.write(f"<p>{self.marginnote(e)}{self.marginnotes(e)}</p>")
+            return
+        directive = directives.find(e.directive)
+        self.write(directive.render(e) if directive else directives.preformatted(e))
 
     def renderBody(self, e: Element):
         match e:
             case TitleElement():
                 text = self.spanText(e.spans)
-                lvl = self.HeadingLevel.get(e.level, 3)
-                ident = self.slug(e.text())
-                self.write(f'<h{lvl} id="{ident}">{text}</h{lvl}>')
+                tag = heading_tag(e.level)
+                self.write(f'<{tag} id="{slug(e.text())}">{text}</{tag}>')
 
             case ParagraphElement():
-                self.write(f"<p>{self.spanText(e.spans)}</p>")
+                self.write(f"<p>{self.spanText(e.spans)}{self.marginnotes(e)}</p>")
 
             case ListElement():
                 tag = "ol" if e.ordered() else "ul"
@@ -160,9 +125,12 @@ class SimpleHTMLRenderer(Handler):
                 text = html.escape("\n".join(s.text for s in other.spans))
                 self.write(f'<pre class="unknown">{kind}\n{text}</pre>')
 
-    def handle(self, article):
+    def render(self, article):
+        """The article's HTML as a list of lines."""
+        self.written = []
+        self.notes = article.notes
+        self.margin_count = 0
         title = html.escape(article.title)
-        self.collectNotes(article)
         if not self.fragment:
             self.write(self.HeaderTemplate.format(title=title))
 
@@ -181,7 +149,4 @@ class SimpleHTMLRenderer(Handler):
         self.write("</article>")
         if not self.fragment:
             self.write(self.FooterTemplate)
-        return []
-
-    def finish(self):
         return self.written

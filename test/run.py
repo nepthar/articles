@@ -7,7 +7,7 @@ src_dir = test_dir.parent / 'src'
 sys.path.insert(0, str(src_dir))
 sys.path.insert(0, str(test_dir))
 
-from helpers import parse, render
+from helpers import parse, render, tree
 from fmt import Formatter, content
 import difflib
 import importlib.util
@@ -58,10 +58,12 @@ def run_tests():
             show_diff(actual, expected)
             failed += 1
 
-    for html_file in sorted((test_dir / 'render_cases').glob('*.html')):
-        name = f"render_cases/{html_file.stem}"
-        expected = html_file.read_text()
-        actual = render(html_file.with_suffix('.article').read_text())
+    snapshots = [(f, render) for f in sorted((test_dir / 'render_cases').glob('*.html'))] \
+        + [(f, tree) for f in sorted((test_dir / 'render_cases').glob('*.tree'))]
+    for snapshot, view in snapshots:
+        name = f"render_cases/{snapshot.name}"
+        expected = snapshot.read_text()
+        actual = view(snapshot.with_suffix('.article').read_text())
         if actual == expected:
             print(f"PASS  {name}")
             passed += 1

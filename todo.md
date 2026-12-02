@@ -11,7 +11,7 @@ Features
 [ ] Table block renderer
     `table:` blocks fall back to a preformatted block. Parse the
     space-aligned table syntax in block bodies and render as proper HTML
-    <table>.
+    <table>. A new directive is one entry in directives.py.
 
 [ ] Notice blocks
     An `attn:` block that stands out, with an optional theme (warning,
@@ -22,11 +22,8 @@ Features
     preformatted block.
 
 [ ] Roman numeral list markers
-    decoders.py ListDecoder.ItemPatterns has a TODO for them.
-
-[ ] Pluggable block directives
-    Directives are a `match` in render.py renderBlock. If more are added,
-    design a clean interface for registering custom block handlers instead.
+    decoders.py ItemPatterns has a TODO for them. list_items is the one
+    place that reads markers, for the parser and fmt both.
 
 
 Robustness
@@ -35,7 +32,3 @@ Robustness
 [ ] FrameDecoder: a decoder that raises should produce an InvalidElement
     decoders.py FrameDecoder.handle has a TODO for this. Today the
     exception ends the run.
-
-[ ] ListDecoder builds `InvalidElement("Empty list frame")` with a string
-    Element asserts its spans are a list, so that path would raise if it
-    were ever reached.

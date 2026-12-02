@@ -1,0 +1,24 @@
+article "Headings"
+  metadata
+    title: Headings
+    subtitle: A subtitle line
+
+  section 1  L4, no heading (preamble)
+    L4       paragraph
+              "Preamble paragraph."
+
+  section 2  L7-13
+    L7       title, major -> <h2 id="first-major">
+              "First Major"
+    L9       paragraph
+              "Under the first major heading."
+    L11      title, minor -> <h3 id="a-minor-one">
+              "A Minor One"
+    L13      paragraph
+              "Under the minor heading."
+
+  section 3  L16-18
+    L16      title, major -> <h2 id="second-major">
+              "Second Major"
+    L18      paragraph
+              "Last paragraph."

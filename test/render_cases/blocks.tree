@@ -1,0 +1,28 @@
+article "Blocks"
+  metadata
+    title: Blocks
+
+  section 1  L3-31, no heading (preamble)
+    L3-7     block (code: python) -> code panel
+              | if a < b and **not styled**:
+              |     print("x")
+              | 
+              | return 1
+    L9-12    block (quote:) -> blockquote
+              | I do not paint things, I paint only the
+              | differences between things.
+              |   - Henri Matisse
+    L14-18   block (quote:) -> blockquote
+              | A second, stacked quote.
+              | 
+              | Just a plain block.
+              | Two lines & <angles>.
+    L20-21   block (table: 2x2) -> fixed-width <pre>
+              | a  b
+    L23-25   block (quote:) -> blockquote
+              | Another quote.
+              |   ~ Someone, with a tilde
+    L27-29   block (image: /media/a.jpg) -> figure
+              | A picture of <one> thing,
+              | on two lines.
+    L31      block (image: /media/b.gif) -> figure

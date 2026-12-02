@@ -3,6 +3,7 @@ from elements import BreakElement, InvalidElement, MetadataElement, CommentEleme
 from framing import EmptyFrame, InvalidFrame, MetadataFrame, CommentFrame, TitleFrame, ParagraphFrame, BlockFrame, ListFrame
 from pipeline import Handler
 from misc import KeyValue
+from directives import is_prose
 
 import re
 
@@ -81,7 +82,7 @@ class BlockDecoder(Decoder):
     if dmatch:
       (directive, _, args) = dmatch.groups()
       spans = spans[1:]
-      if directive == 'note':
+      if is_prose(directive):
         spans = collect_prose([s.text for s in spans])
 
     be = BlockElement(directive, args, spans)
@@ -95,77 +96,93 @@ class ListItemPattern:
         self.order_type = order_type
 
 
+# Sorted list of prefixes to look for which indicate a new list item
+ItemPatterns = [
+    ## TODO: Add roman numerals here
+    ListItemPattern("lc", r"[a-z]{1,2}\.", "a"),
+    ListItemPattern("uc", r"[A-Z]{1,2}\.", "A"),
+    ListItemPattern("plus", r"\+", "1"),
+    ListItemPattern("num", r"[0-9]{1,3}\.", "1"),
+    ListItemPattern("dash", r"\-", None),
+    ListItemPattern("star", r"\*", None),
+    ListItemPattern("o", r"o", None),
+]
+
+
+def find_marker(line):
+    """The pattern whose list marker this line starts with, if any."""
+    return next((p for p in ItemPatterns if p.regex.match(line)), None)
+
+
+class ListItem:
+    def __init__(self, marker, order_type, first_line, new_list):
+        self.marker = marker          # as written, e.g. "-" or "10."; '' if none
+        self.order_type = order_type  # of the list this item is in
+        self.lines = [first_line]     # its text, markers and indents removed
+        self.new_list = new_list      # a different kind of marker: starts a new list
+
+
+def list_items(lines):
+    """
+    The items in a list frame's lines, or None if the first line has no marker.
+    This is the one reading of a list: the decoder builds elements from it and
+    fmt rewrites from it.
+
+    A line starting with a marker starts an item. A marker of a different kind
+    also starts a new list. Other lines continue the item above, unless a
+    blank line came between: then they are an item of their own, with no
+    marker.
+    """
+    pattern = find_marker(lines[0]) if lines else None
+    if not pattern:
+        return None
+
+    items, current = [], None
+    for line in lines:
+        if not line:
+            current = None
+            continue
+
+        match = pattern.regex.match(line)
+        new_list = False
+        if not match:
+            other = find_marker(line)
+            if other:
+                pattern, match, new_list = other, other.regex.match(line), True
+
+        if match:
+            current = ListItem(line[:match.end()].strip(), pattern.order_type,
+                               line[match.end():], new_list)
+            items.append(current)
+        elif current:
+            current.lines.append(line.strip())
+        else:
+            current = ListItem('', pattern.order_type, line.strip(), False)
+            items.append(current)
+    return items
+
+
 class ListDecoder(Decoder):
     """
-    Converts a list frame to either an ordered or unordered list. Future
-    work could also include this handling "dictionary" type structures,
-    where you have a list of term: definition pairs.
+    Converts a list frame to ordered or unordered lists. Future work could
+    also include this handling "dictionary" type structures, where you have a
+    list of term: definition pairs.
     """
 
     FrameClass = ListFrame
 
-    # Sorted list of prefixes to look for which indicate a new list item
-    ItemPatterns = [
-        ## TODO: Add roman numerals here
-        ListItemPattern("lc", r"[a-z]{1,2}\.", "a"),
-        ListItemPattern("uc", r"[A-Z]{1,2}\.", "A"),
-        ListItemPattern("plus", r"\+", "1"),
-        ListItemPattern("num", r"[0-9]{1,3}\.", "1"),
-        ListItemPattern("dash", r"\-", None),
-        ListItemPattern("star", r"\*", None),
-        ListItemPattern("o", r"o", None),
-    ]
-
-    def __init__(self, patterns=None):
-        self.patterns = patterns or self.ItemPatterns
-        self._reset()
-
-    def _reset(self):
-        self.current_item = []
-        self.items = []
-
-    def _finish_item(self):
-        if self.current_item:
-            self.items.append(collect_prose(self.current_item))
-            self.current_item = []
-
-    def _find_item_pattern(self, line):
-        return next((p for p in self.patterns if p.regex.match(line)), None)
-
     def decode(self, frame):
-        if not frame.lines:
-            return [InvalidElement("Empty list frame")]
-
-        self._reset()
-        pattern = self._find_item_pattern(frame.lines[0])
-
-        if not pattern:
+        items = list_items(frame.lines)
+        if items is None:
             return [InvalidElement(collect_poetry(frame.lines))]
 
         lists = []
-        for line in frame.lines:
-            if not line:
-                self._finish_item()
-                continue
-
-            match = pattern.regex.match(line)
-            other = None if match else self._find_item_pattern(line)
-            if other:
-                # A different marker starts a new list.
-                self._finish_item()
-                lists.append(ListElement(self.items, order_type=pattern.order_type))
-                self.items = []
-                pattern = other
-                match = pattern.regex.match(line)
-
-            if match:
-                self._finish_item()
-                self.current_item.append(line[match.end() :])
-            else:
-                self.current_item.append(line.strip())
-
-        self._finish_item()
-        lists.append(ListElement(self.items, order_type=pattern.order_type))
+        for item in items:
+            if item.new_list or not lists:
+                lists.append(ListElement([], order_type=item.order_type))
+            lists[-1].items.append(collect_prose(item.lines))
+        for l in lists:
+            l.spans = [s for i in l.items for s in i]
         return lists
 
 

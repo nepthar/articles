@@ -19,28 +19,13 @@ import argparse
 import sys
 from pathlib import Path
 
-from articles import ArticleBuilder
-from decoders import FrameDecoder, ListDecoder
+from decoders import find_marker, list_items
 from elements import BlockElement, ListElement, TitleElement
 from framing import (
-  BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, LineFramer, ListFrame,
+  BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, ListFrame,
   MetadataFrame, ParagraphFrame,
 )
-from pipeline import Pipeline, RightStripCharacters
-from text import NoopStyleizer
-
-ItemPatterns = ListDecoder.ItemPatterns
-
-
-def frames(text):
-  return Pipeline([RightStripCharacters, LineFramer()]).process(text.splitlines())
-
-
-def parse(text):
-  return Pipeline([
-    RightStripCharacters, LineFramer(), FrameDecoder(),
-    ArticleBuilder(stylizer=NoopStyleizer()),
-  ]).process(text.splitlines())[0]
+from parse import frames, parse
 
 
 def wrap(words, width, first, rest, bad_start=lambda w: False):
@@ -60,25 +45,7 @@ def wrap(words, width, first, rest, bad_start=lambda w: False):
 
 
 def is_marker(word):
-  return any(p.regex.match(word + ' ') for p in ItemPatterns)
-
-
-def list_items(lines):
-  """(marker, words, starts_new_list) per item, following ListDecoder's rules."""
-  items, pattern = [], None
-  for line in lines:
-    if not line:
-      continue
-    m = pattern.regex.match(line) if pattern else None
-    other = None if m else next((p for p in ItemPatterns if p.regex.match(line)), None)
-    new_list = bool(other) and bool(items)
-    if other:
-      pattern, m = other, other.regex.match(line)
-    if m:
-      items.append((line[:m.end()].strip(), line[m.end():].split(), new_list))
-    elif items:
-      items[-1][1].extend(line.split())
-  return items
+  return bool(find_marker(word + ' '))
 
 
 class Formatter:
@@ -99,12 +66,21 @@ class Formatter:
     return wrap(words, self.width, '  ', '  ', bad_start=lambda w: w == '//')
 
   def list(self, f):
-    out = []
-    for marker, words, new_list in list_items(f.lines):
-      if new_list:
+    items = list_items(f.lines)
+    if items is None:
+      return [(f.prefix or '') + line for line in f.lines]
+    out, hang = [], ' ' * 5
+    for item in items:
+      words = ' '.join(item.lines).split()
+      if item.marker:
+        if item.new_list:
+          out.append('')
+        hang = ' ' * (3 + len(item.marker) + 1)
+        out += wrap(words, self.width, f"   {item.marker} ", hang, bad_start=is_marker)
+      else:
+        # Text after a blank line is an item of its own; keep the blank line.
         out.append('')
-      hang = ' ' * (3 + len(marker) + 1)
-      out += wrap(words, self.width, f"   {marker} ", hang, bad_start=is_marker)
+        out += wrap(words, self.width, hang, hang, bad_start=is_marker)
     return out
 
   def frame(self, f):
@@ -180,7 +156,7 @@ def main():
     for line, msg in fmt.warnings:
       print(f"{path}:{line}: warning: {msg}", file=sys.stderr)
 
-    before, after = content(parse(text)), content(parse(result))
+    before, after = content(parse(text, styled=False)), content(parse(result, styled=False))
     if before != after:
       print(f"{path}: not formatted: the result would change the article's content\n"
             f"{first_difference(before, after)}", file=sys.stderr)

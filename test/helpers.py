@@ -1,37 +1,28 @@
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
-from framing import LineFramer
-from pipeline import Pipeline, RightStripCharacters
-from decoders import FrameDecoder
-from articles import Article, Section, ArticleBuilder
+import parse as parsing
+from articles import Article, Section
 from elements import ParagraphElement, TitleElement, BlockElement, ListElement, CommentElement
-from text import Span, NoopStyleizer, InlineMarkdownStyleizer
+from text import Span
 from render import SimpleHTMLRenderer
+from tree import TreeRenderer
 
 
 def parse(text):
-    """Parse a string of article text and return an Article."""
-    pipeline = Pipeline([
-        RightStripCharacters,
-        LineFramer(),
-        FrameDecoder(),
-        ArticleBuilder(stylizer=NoopStyleizer()),
-    ])
-    results = pipeline.process(text.splitlines())
-    return results[0]
+    """Parse a string of article text and return an Article, inline styles left as text."""
+    return parsing.parse(text, styled=False)
 
 
 def render(text):
     """Render a string of article text to the HTML that --fragment writes."""
-    pipeline = Pipeline([
-        RightStripCharacters,
-        LineFramer(),
-        FrameDecoder(),
-        ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-        SimpleHTMLRenderer(fragment=True),
-    ])
-    return ''.join(f"{line}\n" for line in pipeline.process(text.splitlines()))
+    lines = SimpleHTMLRenderer(fragment=True).render(parsing.parse(text))
+    return ''.join(f"{line}\n" for line in lines)
+
+
+def tree(text):
+    """The text that --tree prints for a string of article text."""
+    return ''.join(f"{line}\n" for line in TreeRenderer().render(parsing.parse(text)))
 
 
 def span(text): return Span(text)

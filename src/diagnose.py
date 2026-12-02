@@ -10,19 +10,18 @@ about carry the warning.
 
 import html
 
-from articles import ArticleBuilder
-from decoders import FrameDecoder
+import directives
+import parse
 from elements import (
   BlockElement, CommentElement, ListElement, ParagraphElement, TitleElement,
 )
 from fmt import Formatter
 from framing import (
-  BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, LineFramer, ListFrame,
+  BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, ListFrame,
   MetadataFrame, ParagraphFrame, TitleFrame,
 )
-from pipeline import Pipeline, RightStripCharacters, TabWidth
-from render import SimpleHTMLRenderer
-from text import InlineMarkdownStyleizer
+from pipeline import TabWidth
+from render import heading_tag, slug
 
 Modes = ('elements', 'frames')
 
@@ -74,16 +73,6 @@ tr.warn td { color:var(--warn); white-space:normal; }
 """
 
 
-def parse(lines):
-  """The frames and the Article made from these source lines."""
-  frames = Pipeline([RightStripCharacters, LineFramer()]).process(lines)
-  article = Pipeline([
-    RightStripCharacters, LineFramer(), FrameDecoder(),
-    ArticleBuilder(stylizer=InlineMarkdownStyleizer()),
-  ]).process(lines)[0]
-  return frames, article
-
-
 def extent(frame):
   return frame.start, frame.start + max(len(frame.lines), 1) - 1
 
@@ -105,13 +94,12 @@ def source_line(raw):
   return f'<span class="ws">{"".join(marks)}</span>{html.escape(body)}'
 
 
-def element_label(e, renderer):
+def element_label(e):
   """(what the element is, the HTML it becomes)"""
   match e:
     case TitleElement():
-      tag = f"h{renderer.HeadingLevel.get(e.level, 3)}"
       kind = 'major' if e.level == 1 else 'minor'
-      return f"title, {kind}", f'<{tag} id="{renderer.slug(e.text())}">'
+      return f"title, {kind}", f'<{heading_tag(e.level)} id="{slug(e.text())}">'
     case ParagraphElement():
       return "paragraph", "<p>"
     case ListElement():
@@ -120,16 +108,15 @@ def element_label(e, renderer):
       tag = '<ol>' if e.ordered() else '<ul>'
       return f"list, {kinds.get(e.order_type, e.order_type)}, {n} item{'s' * (n != 1)}", tag
     case BlockElement() if e.directive == 'note':
-      label = renderer.noteLabel(e)
-      if label and label in renderer.refs:
-        return f"block, note: [{label}]", f"sidenote where [{label}] appears"
+      if e.placement == 'sidenote':
+        return f"block, note: [{e.label}]", f"sidenote where [{e.label}] appears"
       return "block, note:", "margin note beside the element above"
     case BlockElement():
       if e.directive == 'unknown':
         return "block, no directive", "<pre>"
-      becomes = {'code': '<pre class="code">', 'quote': '<blockquote>', 'image': '<figure>'}
+      directive = directives.find(e.directive)
       args = f" {e.args}" if e.args else ''
-      return f"block, {e.directive}:{args}", becomes.get(e.directive, '<pre> (directive not recognised)')
+      return f"block, {e.directive}:{args}", directive.becomes if directive else '<pre> (directive not recognised)'
     case CommentElement():
       return "comment", "not rendered"
     case _:
@@ -138,9 +125,8 @@ def element_label(e, renderer):
 
 def diagnose(text, mode='elements', name='article'):
   lines = text.splitlines()
-  frames, article = parse(lines)
-  renderer = SimpleHTMLRenderer()
-  renderer.collectNotes(article)
+  frames = parse.frames(text)
+  article = parse.build(frames)
 
   fmt = Formatter(80)
   fmt.format(text)
@@ -174,7 +160,7 @@ def diagnose(text, mode='elements', name='article'):
     first = ' first' if f and n == start else ''
     row = f'<tr class="{kind}{first}"><td class="n">{n}</td><td class="src">{source_line(raw)}</td>'
     if f and n == start:
-      row += f'<td class="what" rowspan="{end - start + 1}">{label(f, mode, elements, renderer, article)}</td>'
+      row += f'<td class="what" rowspan="{end - start + 1}">{label(f, mode, elements, article)}</td>'
     elif not f:
       row += '<td></td>'
     rows.append(row + '</tr>')
@@ -211,7 +197,7 @@ Unmarked blank lines only separate elements. For the other view, run with
 """
 
 
-def label(frame, mode, elements, renderer, article):
+def label(frame, mode, elements, article):
   kind, what, indent = Frames[type(frame)]
   start, end = extent(frame)
   if mode == 'frames':
@@ -225,6 +211,6 @@ def label(frame, mode, elements, renderer, article):
     return "section break<small>the next title is a major heading</small>"
   parts = []
   for e in elements.get(start, []):
-    name, becomes = element_label(e, renderer)
+    name, becomes = element_label(e)
     parts.append(f"{html.escape(name)}<small>&rarr; {html.escape(becomes)}</small>")
   return ''.join(parts) or html.escape(what)

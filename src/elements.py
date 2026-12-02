@@ -5,6 +5,9 @@ class Element:
 
   PreviewLength = 8
 
+  # The margin notes that hang on this element, once the Article is built.
+  margin_notes = ()
+
   def __init__(self, spans, **kwargs):
     assert(isinstance(spans, list))
     self.spans = spans
@@ -52,6 +55,13 @@ class UnknownElement(Element):
 
 
 class BlockElement(Element):
+  # For a `note:` block, once the Article is built: its [label] if it has
+  # one, 'sidenote' or 'margin', and the element a margin note hangs on (None
+  # if it stands alone).
+  label = None
+  placement = None
+  anchor = None
+
   def __init__(self, directive, args, spans, **kwargs):
     super().__init__(spans, **kwargs)
     self.directive = directive

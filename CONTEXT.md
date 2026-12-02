@@ -46,6 +46,17 @@ _Avoid_: using "block" for elements in general
 **Directive**:
 A `name: args` first line of a block that says how to render it: `code:`, `quote:`, `note:`, `image:`.
 
+**Marker**:
+A `[label]` in a paragraph or list item that a `note: [label]` block answers. A `[label]` nothing answers is left as written.
+_Avoid_: reference, footnote number (also not a list marker, the `-` or `1.` that starts a list item)
+
+**Sidenote**:
+A note whose label appears as a marker. Its text is shown at the marker.
+
+**Margin note**:
+Any other note. It hangs on the paragraph above it, or stands alone if there is none.
+_Avoid_: aside, footnote
+
 **Span**:
 A piece of an element's text with one set of inline styles.
 
