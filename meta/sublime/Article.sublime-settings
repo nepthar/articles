@@ -1,7 +1,10 @@
 {
-  "wrap_width": 76,
+  // Tabs are 2 columns, as Articles counts them, and become spaces. Rulers
+  // mark where paragraph text starts and the 80-column wrap.
   "tab_size": 2,
-  "spell_check": true,
-  "word_wrap": "true",
-  "rulers": [2, 4, 76]
+  "translate_tabs_to_spaces": true,
+  "word_wrap": true,
+  "wrap_width": 80,
+  "rulers": [2, 80],
+  "spell_check": true
 }

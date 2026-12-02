@@ -166,7 +166,7 @@ def first_difference(a, b):
 def main():
   parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
   parser.add_argument('files', nargs='+', type=Path, metavar='FILE')
-  parser.add_argument('--width', type=int, default=100, help='Wrap column (default 100)')
+  parser.add_argument('--width', type=int, default=80, help='Wrap column (default 80)')
   mode = parser.add_mutually_exclusive_group()
   mode.add_argument('--write', action='store_true', help='Rewrite files in place')
   mode.add_argument('--check', action='store_true', help="Exit 1 if a file isn't formatted")

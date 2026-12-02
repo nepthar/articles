@@ -1,57 +1,286 @@
 %YAML 1.2
 ---
+# Articles (.article): structure comes from indentation, so this colors each
+# line by what the parser will read it as. It follows src/framing.py:
+#
+#   no indent       title: major if it starts a section, else minor
+#   2               paragraph (deeper lines inside one stay paragraph text)
+#   3, then marker  list item
+#   4               block; its first line may be a directive (code:, quote:...)
+#   // or 2 + //    comment
+#   1, or 5+ with no marker at the start of an element: not something Articles
+#   reads, so it renders as an error
+#
+# A tab is 2 columns, as Articles counts it. A section starts after two blank
+# lines, and at the top of the file; its first element, if it is a title, is
+# the major heading.
+#
+# https://www.sublimetext.com/docs/syntax.html
 name: Article
-# See http://www.sublimetext.com/docs/3/syntax.html
+scope: text.article
+version: 2
 file_extensions:
   - article
-scope: text.article
+
+variables:
+  ind2: '(?:  |\t| \t)'
+  ind3: '(?:{{ind2}} )'
+  ind4: '(?:{{ind2}}{{ind2}})'
+  kv: '[\w.]+: '
+  marker: '(?:[-*o+]|[0-9]{1,3}\.|[a-zA-Z]{1,2}\.)'
+  directive: '\w+:(?: .*)?$'
 
 contexts:
-  # Main here is actually metadata
-  # Full KV regex: {^[\w\.]+: .+$}
   main:
-    - match: (?=.+)
+    - match: '^(//) .*$\n?'
+      scope: comment.line.double-slash.article
+      captures:
+        1: punctuation.definition.comment.article
+    - match: '^(?={{kv}})'
       set: metadata
+    - match: '^'
+      set: section-start
 
-    - match: ^$
-      scope: text.article.body
-      set: body
+  # --- metadata ----------------------------------------------------------
 
   metadata:
-    - meta_scope: 'text.article.metadata'
-
-    - match: '^([\w\.]+)(: )(.*)$'
+    - meta_scope: meta.metadata.article
+    - match: '^([\w.]+)(:) (.*)$\n?'
       captures:
-        1: support.type
-        2: keyword.operator.assignment
-        3: text
+        1: entity.name.tag.metadata.article
+        2: punctuation.separator.key-value.article
+        3: string.unquoted.metadata.article
+    - match: '^'
+      set: section-start
 
-    - match: ^$
+  # --- where we are between elements -----------------------------------
+  # section-start: the next title is the section's major heading.
+  # gap: one blank line after an element; a second makes a section break.
+
+  section-start:
+    - match: '^\n'
+      scope: meta.break.article
+    - match: '^(?=\S)(?!//? )'
+      set: [body, major-title]
+    - match: '^(?=.)'
+      set: body
+
+  gap:
+    - match: '^\n'
+      set: section-start
+      scope: meta.break.article
+    - match: '^(?=.)'
       set: body
 
   body:
-    - meta_scope: 'text.article.body'
-    # Comments begin with a '//' and finish at the end of the line
+    - match: '^\n'
+      set: gap
+    - include: element
 
-    - match: '^    (quote|foot|inline|margin|fixed|code|img|data|raw|table): ?(.*)$'
-      scope: text.body.block
+  element:
+    - match: '^(?:{{ind2}})?(//) .*$\n?'
+      scope: comment.line.double-slash.article
       captures:
-        1: support.type
-        2: string
+        1: punctuation.definition.comment.article
+    - match: '^ {5,}(?!{{marker}}\s)\S.*$\n?'
+      scope: invalid.illegal.indent.article
+    - match: '^{{ind3}}({{marker}})\s'
+      captures:
+        1: punctuation.definition.list.begin.article
+      push: list-item
+    - match: '^{{ind3}}(?!{{marker}}\s)\S.*$\n?'
+      scope: invalid.illegal.indent.article
+    - match: '^{{ind4}}(?=code:)'
+      push: [code-block, directive]
+    - match: '^{{ind4}}(?=quote:)'
+      push: [quote-block, directive]
+    - match: '^{{ind4}}(?=note:)'
+      push: [note-block, directive]
+    - match: '^{{ind4}}(?=image:)'
+      push: [image-block, directive]
+    - match: '^{{ind4}}(?={{directive}})'
+      push: [raw-block, directive]
+    - match: '^(?={{ind4}}\S)'
+      push: raw-block
+    - match: '^{{ind2}}(?=\S)'
+      push: paragraph
+    - match: '^ (?=\S).*$\n?'
+      scope: invalid.illegal.indent.article
+    - match: '^(?=\S)'
+      push: minor-title
 
-    - match: '^    .*$'
-      scope: meta.block
+  # --- titles ------------------------------------------------------------
 
-    - match: '^  //.*$'
-      scope: comment.line
+  major-title:
+    - meta_scope: markup.heading.1.article entity.name.section.major.article
+    - include: inline
+    - match: '$\n?'
+      pop: 1
 
-    - match: '^  .*$'
-      scope: meta.paragraph
+  minor-title:
+    - meta_scope: markup.heading.2.article entity.name.section.minor.article
+    - include: inline
+    - match: '$\n?'
+      pop: 1
 
-    - match: '^\S+.*$'
-      scope: markup.heading
+  # --- paragraphs and lists ---------------------------------------------
 
-    - match: '^$'
+  paragraph:
+    - meta_scope: meta.paragraph.article
+    - include: inline
+    - match: '$\n?'
+      set: paragraph-more
 
-    - match: '.*'
-      scope: invalid.illegal
+  # A paragraph runs on over every line indented 2 or more, even 4: a block
+  # needs a blank line above it.
+  paragraph-more:
+    - match: '^(?:{{ind2}})(?:{{ind2}})+(?=\S)'
+      scope: invalid.deprecated.indent.article
+      set: paragraph
+    - match: '^{{ind2}}(?=\S)(?!// )'
+      set: paragraph
+    - match: '^'
+      pop: 1
+
+  list-item:
+    - meta_scope: markup.list.article
+    - include: inline
+    - match: '$\n?'
+      set: list-more
+
+  # A list runs on over lines indented 3 (not 4: that starts a block), and
+  # over one blank line.
+  list-more:
+    - match: '^{{ind3}}({{marker}})\s'
+      captures:
+        1: punctuation.definition.list.begin.article
+      set: list-item
+    - match: '^{{ind3}}(?=\s*\S)(?!{{ind4}}\S)'
+      set: list-item
+    - match: '^'
+      pop: 1
+
+  # --- blocks ------------------------------------------------------------
+  # A block keeps its lines indented 4 and the blank lines among them; after a
+  # blank line, a directive line starts the next block instead, and two or more
+  # blank lines before an unindented line are still a section break.
+
+  directive:
+    - match: '(\w+)(:)( ?)(.*)$\n?'
+      captures:
+        1: keyword.other.directive.article
+        2: punctuation.separator.directive.article
+        4: variable.parameter.directive.article
+      pop: 1
+
+  block-end:
+    - match: '^\n'
+      push: block-blank
+    - match: '^(?!{{ind4}})'
+      pop: 1
+
+  block-blank:
+    - match: '^\n'
+      set: block-blanks
+    - match: '^(?={{ind4}}{{directive}})'
+      pop: 2
+    - match: '^(?={{ind4}})'
+      pop: 1
+    - match: '^(?=.)'
+      pop: 2
+
+  block-blanks:
+    - match: '^\n'
+      scope: meta.break.article
+    - match: '^(?={{ind4}}{{directive}})'
+      pop: 2
+    - match: '^(?={{ind4}})'
+      pop: 1
+    - match: '^(?=.)'
+      pop: 2
+      set: section-start
+
+  code-block:
+    - meta_scope: markup.raw.block.article
+    - include: block-end
+    - match: '^{{ind4}}.*$\n?'
+
+  raw-block:
+    - meta_scope: markup.raw.block.article
+    - include: block-end
+    - match: '^{{ind4}}.*$\n?'
+
+  quote-block:
+    - meta_scope: markup.quote.article
+    - include: block-end
+    - match: '^{{ind4}}\s*([-~]) (.*)$\n?'
+      captures:
+        1: punctuation.definition.attribution.article
+        2: meta.attribution.article entity.name.author.article
+    - match: '^{{ind4}}'
+      push: inline-line
+
+  note-block:
+    - meta_scope: meta.note.article
+    - include: block-end
+    - match: '^{{ind4}}'
+      push: inline-line
+
+  image-block:
+    - meta_scope: meta.image.article
+    - include: block-end
+    - match: '^{{ind4}}.*$\n?'
+      scope: string.unquoted.caption.article
+
+  inline-line:
+    - include: inline
+    - match: '$\n?'
+      pop: 1
+
+  # --- inline styles, as text.py reads them ------------------------------
+
+  inline:
+    - match: '(\*\*)(.*?)(\*\*)'
+      captures:
+        1: punctuation.definition.bold.article
+        2: markup.bold.article
+        3: punctuation.definition.bold.article
+    - match: '(__)(.*?)(__)'
+      captures:
+        1: punctuation.definition.bold.article
+        2: markup.bold.article
+        3: punctuation.definition.bold.article
+    - match: '(\*)(.*?)(\*)'
+      captures:
+        1: punctuation.definition.italic.article
+        2: markup.italic.article
+        3: punctuation.definition.italic.article
+    - match: '(?<!\w)(_)(.*?)(_)'
+      captures:
+        1: punctuation.definition.italic.article
+        2: markup.italic.article
+        3: punctuation.definition.italic.article
+    - match: '(~~)(.*?)(~~)'
+      captures:
+        1: punctuation.definition.strikethrough.article
+        2: markup.strikethrough.article
+        3: punctuation.definition.strikethrough.article
+    - match: '(`)(.*?)(`)'
+      scope: markup.raw.inline.article
+      captures:
+        1: punctuation.definition.raw.article
+        3: punctuation.definition.raw.article
+    - match: '(\[)([^\]]*)(\])(\()([^)]*)(\))'
+      captures:
+        1: punctuation.definition.link.begin.article
+        2: string.other.link.title.article
+        3: punctuation.definition.link.end.article
+        4: punctuation.definition.metadata.begin.article
+        5: markup.underline.link.article
+        6: punctuation.definition.metadata.end.article
+    - match: '(\[)([\w-]+)(\])'
+      scope: meta.note-marker.article
+      captures:
+        1: punctuation.definition.constant.begin.article
+        2: constant.other.reference.note.article
+        3: punctuation.definition.constant.end.article

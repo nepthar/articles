@@ -40,7 +40,7 @@ becomes in HTML, and its text split into styled spans. When a page looks
 wrong, this shows whether the parser or the stylesheet is to blame.
 
 `python3 src/fmt.py FILE` prints the file in canonical form: paragraphs and
-list items wrapped at 100 columns (`--width N` to change it; RFCs use 72),
+list items wrapped at 80 columns (`--width N` to change it; RFCs use 72),
 one blank line between elements, two before a major heading. Titles,
 metadata, comments and blocks are kept as written. `--write` rewrites files
 in place and `--check` exits 1 if any need it. It also warns, with line
@@ -51,7 +51,7 @@ and refuses if the article's content would change.
 To see everything at once, `python3 process_samples.py` renders `samples/`,
 `brainstorm/` and `test/render_cases/` into `output/` with an index page and
 opens it. `--theme DIR` applies a folder of stylesheets on top of tufte.css,
-e.g. `--theme ~/Code/blog.nthr.io/theme` to preview the blog's look.
+e.g. `--theme ~/Code/blorm/theme` to preview the blog's look.
 
 The `workspace.sh` file has a `articles.test-basic` convenience command.
 

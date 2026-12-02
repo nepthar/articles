@@ -142,7 +142,7 @@ def diagnose(text, mode='elements', name='article'):
   renderer = SimpleHTMLRenderer()
   renderer.collectNotes(article)
 
-  fmt = Formatter(100)
+  fmt = Formatter(80)
   fmt.format(text)
   warnings = {}
   for n, msg in fmt.warnings:

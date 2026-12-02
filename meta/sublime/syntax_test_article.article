@@ -1,0 +1,84 @@
+// SYNTAX TEST "Packages/Articles/Article.sublime-syntax"
+title: A Test
+// <- meta.metadata entity.name.tag.metadata
+//   ^ punctuation.separator.key-value
+//     ^^^^^^ string.unquoted.metadata
+
+A Title After A Comment Is Minor, As A Comment Is An Element
+// <- markup.heading.2
+
+  A paragraph with **bold**, *italic*, ~~gone~~, `code` and a [link](https://x.y).
+// ^ meta.paragraph
+//                   ^^^^ markup.bold
+//                            ^^^^^^ markup.italic
+//                                       ^^^^ markup.strikethrough
+//                                                ^^^^ markup.raw.inline
+//                                                             ^^^^ string.other.link.title
+//                                                                   ^^^^^^^^^^^ markup.underline.link
+
+  A marker[note] and a literal [sic].
+//         ^^^^ constant.other.reference.note
+//                              ^^^ constant.other.reference.note
+
+Later Titles Are Minor
+// <- markup.heading.2
+
+   - a list item
+// ^ punctuation.definition.list.begin
+//   ^^^^ markup.list
+
+   1. numbered
+// ^^ punctuation.definition.list.begin
+
+
+A Title After Two Blank Lines Is Major
+// <- markup.heading.1
+
+  Not a block, but paragraph text:
+      indented four or more inside a paragraph
+// <- invalid.deprecated.indent
+//    ^^^^^^^^ meta.paragraph
+
+    code: python
+    def f():
+
+        return 1
+// <- markup.raw.block
+
+    def g(): pass
+// <- markup.raw.block
+//  ^^^ markup.raw.block
+
+    quote:
+    Words.
+      - Someone
+//      ^^^^^^^ meta.attribution
+
+    note: [label]
+//  ^^^^ keyword.other.directive
+//         ^^^^^ variable.parameter.directive
+
+    image: /media/x.jpg
+    A caption.
+//  ^^^^^^^^^ string.unquoted.caption
+
+    table: future
+    a  b
+
+
+Major Again After A Block
+// <- markup.heading.1
+
+ one space is not an indent
+// <- invalid.illegal.indent
+X
+// <- markup.heading.2
+       seven spaces at the start of an element
+//     ^^^^^ invalid.illegal.indent
+   three spaces, no marker
+// ^^^^^ invalid.illegal.indent
+
+// a comment
+// <- comment.line.double-slash
+  // an indented comment
+//^^ comment.line.double-slash punctuation.definition.comment
