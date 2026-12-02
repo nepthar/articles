@@ -1,7 +1,25 @@
 import re
 
-from pipeline import Handler
 from misc import KeyValue
+
+# Tabs are tab stops every 2 columns, so a tab is one paragraph indent and two
+# are a block indent.
+TabWidth = 2
+
+
+def clean(line):
+  """A source line as the framer reads it: no trailing whitespace, no tabs."""
+  return line.rstrip('\r\n\t ').expandtabs(TabWidth)
+
+
+def frame(lines):
+  """The frames these source lines make, in order."""
+  framer, out = LineFramer(), []
+  for line in lines:
+    out.extend(framer.handle(clean(line)))
+  out.extend(framer.finish())
+  return out
+
 
 class Frame:
   # The prefixes, if any, that this frame may begin with. These prefixes
@@ -177,8 +195,8 @@ class PossibleFrame(Frame):
     return self.frames[0]
 
 
-class LineFramer(Handler):
-  """ A handler that takes text line by line and frames it """
+class LineFramer:
+  """ Takes text line by line and frames it. See frame(). """
   @staticmethod
   def prefix_map(frame_classes):
     """ Generate a list of prefix -> Frame class """

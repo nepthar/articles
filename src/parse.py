@@ -10,20 +10,22 @@ fmt, the tests) comes through here, so they all read an article the same way.
 `styled=False` leaves inline styles such as *italic* as plain text.
 """
 
+import framing
 from articles import ArticleBuilder
-from decoders import FrameDecoder
-from framing import LineFramer
-from pipeline import Pipeline, RightStripCharacters
+from decoders import decode
 from text import InlineMarkdownStyleizer, NoopStyleizer
 
 
 def frames(text):
-  return Pipeline([RightStripCharacters, LineFramer()]).process(text.splitlines())
+  return framing.frame(text.splitlines())
 
 
 def build(frames, styled=True):
-  stylizer = InlineMarkdownStyleizer() if styled else NoopStyleizer()
-  return Pipeline([FrameDecoder(), ArticleBuilder(stylizer=stylizer)]).process(frames)[0]
+  builder = ArticleBuilder(InlineMarkdownStyleizer() if styled else NoopStyleizer())
+  for frame in frames:
+    for element in decode(frame):
+      builder.add(element)
+  return builder.article()
 
 
 def parse(text, styled=True):

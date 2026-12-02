@@ -3,7 +3,7 @@ article "Lists"
     title: Lists
 
   section 1  L3-11, no heading (preamble)
-    L3-11    list, bullets, 2 items
+    L3-4     list, bullets, 2 items
               item 1:
                 "plain item"
               item 2:
@@ -11,12 +11,12 @@ article "Lists"
                 italic "style"
                 " and a "
                 link "link" -> https://l.example
-    L3-11    list, numbered, 2 items
+    L6-8     list, numbered, 2 items
               item 1:
                 "first"
               item 2:
                 "second continues here"
-    L3-11    list, lettered a., 2 items
+    L10-11   list, lettered a., 2 items
               item 1:
                 "alpha"
               item 2:

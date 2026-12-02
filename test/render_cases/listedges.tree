@@ -1,0 +1,73 @@
+article "List Edges"
+  metadata
+    title: List Edges
+
+  section 1  L3-56
+    L3       title, major -> <h2 id="wrapping">
+              "Wrapping"
+    L5-9     list, bullets, 3 items
+              item 1:
+                "hard wrapped, with the next line hanging under the text"
+              item 2:
+                "wrapped with no hang, back at three spaces"
+              item 3:
+                "a soft-wrapped item that is one very long line and simply runs on past the edge of the editor"
+    L11      title, minor -> <h3 id="sparse">
+              "Sparse"
+    L13-20   list, bullets, 4 items
+              item 1:
+                "blank lines between items"
+              item 2:
+                "keep them in one list"
+              item 3:
+                "even when wrapped like this"
+              item 4:
+                "Text after a blank line is an item of its own."
+    L22      title, minor -> <h3 id="around-other-elements">
+              "Around Other Elements"
+    L24      paragraph
+              "A paragraph, a blank line, then a list."
+    L26-27   list, bullets, 2 items
+              item 1:
+                "one"
+              item 2:
+                "two"
+    L29      paragraph
+              "A paragraph straight after."
+    L31      list, bullets, 1 items
+              item 1:
+                "a list, then a block"
+    L33-34   block (code: sh) -> code panel
+              | ls
+    L36      list, bullets, 1 items
+              item 1:
+                "and a new list after the block"
+    L38      title, minor -> <h3 id="styles-and-markers-in-items">
+              "Styles and Markers in Items"
+    L40-44   list, bullets, 4 items
+              item 1:
+                bold "bold"
+                ", "
+                italic "italic"
+                ", "
+                code "code"
+                " and a "
+                link "link" -> https://l.example
+              item 2:
+                "a note marker"
+                marker [aside] -> sidenote
+                " in an item"
+              item 3:
+                "[ ] a checkbox is left as written"
+              item 4:
+                "not nested: - a deeper dash is text of the item above"
+    L46-47   block note -> text of sidenote [aside]
+              "The note."
+    L49      title, minor -> <h3 id="not-lists">
+              "Not Lists"
+    L51-52   paragraph
+              "A paragraph line, then  - a list marker with no blank line above is paragraph text."
+    L54-56   !! InvalidElement: the parser could not read this
+              | -no space after the dash, so this is not a list
+              | 
+              | 1) a paren is not a marker either

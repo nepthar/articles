@@ -1,0 +1,71 @@
+title: List Forms
+
+Markers
+
+   - dash
+   - dash
+
+   * star
+   * star
+
+   o letter o
+   o letter o
+
+   + plus is numbered
+   + plus
+
+Spacing After the Marker
+
+   -  two spaces
+   - one space
+   -   three spaces
+
+Numbered
+
+   1. one
+   2. two
+
+   5. a jump to five starts a new list there
+   6. six
+
+   1. repeating a number
+   1. is lazy numbering
+   1. and stays one list
+
+   10. ten, wrapped
+       under its text
+   11. eleven
+
+Lettered
+
+   a. alpha
+   b. beta
+
+   C. starts at C
+   D. delta
+
+   g. golf
+   h. hotel
+   i. india, a letter because it follows h
+
+Roman
+
+   i. one
+   ii. two
+   iii. three
+   iv. four
+
+   IX. starts at nine
+   X. ten
+
+   a. a lettered list
+   b. that ends here
+
+   i. and a roman one after it
+
+Mixed Markers
+
+   - each change of marker
+   b. starts
+   3. a new
+   o list

@@ -1,0 +1,56 @@
+title: List Edges
+
+Wrapping
+
+   - hard wrapped, with the next line
+     hanging under the text
+   - wrapped with no hang,
+   back at three spaces
+   - a soft-wrapped item that is one very long line and simply runs on past the edge of the editor
+
+Sparse
+
+   - blank lines between items
+
+   - keep them in one list
+
+   - even when wrapped
+     like this
+
+     Text after a blank line is an item of its own.
+
+Around Other Elements
+
+  A paragraph, a blank line, then a list.
+
+   - one
+   - two
+
+  A paragraph straight after.
+
+   - a list, then a block
+
+    code: sh
+    ls
+
+   - and a new list after the block
+
+Styles and Markers in Items
+
+   - **bold**, *italic*, `code` and a [link](https://l.example)
+   - a note marker[aside] in an item
+   - [ ] a checkbox is left as written
+   - not nested:
+     - a deeper dash is text of the item above
+
+    note: [aside]
+    The note.
+
+Not Lists
+
+  A paragraph line, then
+   - a list marker with no blank line above is paragraph text.
+
+   -no space after the dash, so this is not a list
+
+   1) a paren is not a marker either

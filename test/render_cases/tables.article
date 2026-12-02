@@ -1,0 +1,29 @@
+title: Tables
+
+  A table is a block. The first row is the header, and two or more spaces
+  separate the cells.
+
+    table: Crops harvested per year
+    Year  Carrots  Peas  Sauce, Apple
+    2012        3     4         1,200
+    2011        4     5           950
+
+  A rule under the header is allowed, single spaces stay inside a cell, and a
+  short row is padded.
+
+    table: Prisoner's Dilemma
+    Them/You          You Stay Silent  You Betray
+    ----------------  ---------------  ----------
+    They Stay Silent  Draw             Win!
+    They Betray       Lose!
+
+  No caption, a quoted caption, and text that must be escaped:
+
+    table:
+    Name  Share
+    A&B   50%
+
+    Left  -3.5
+
+    table: "Quoted <caption>"
+    Only a header

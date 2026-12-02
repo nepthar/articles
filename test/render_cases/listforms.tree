@@ -1,0 +1,117 @@
+article "List Forms"
+  metadata
+    title: List Forms
+
+  section 1  L3-71
+    L3       title, major -> <h2 id="markers">
+              "Markers"
+    L5-6     list, bullets, 2 items
+              item 1:
+                "dash"
+              item 2:
+                "dash"
+    L8-9     list, bullets, 2 items
+              item 1:
+                "star"
+              item 2:
+                "star"
+    L11-12   list, bullets, 2 items
+              item 1:
+                "letter o"
+              item 2:
+                "letter o"
+    L14-15   list, numbered, 2 items
+              item 1:
+                "plus is numbered"
+              item 2:
+                "plus"
+    L17      title, minor -> <h3 id="spacing-after-the-marker">
+              "Spacing After the Marker"
+    L19-21   list, bullets, 3 items
+              item 1:
+                "two spaces"
+              item 2:
+                "one space"
+              item 3:
+                "three spaces"
+    L23      title, minor -> <h3 id="numbered">
+              "Numbered"
+    L25-26   list, numbered, 2 items
+              item 1:
+                "one"
+              item 2:
+                "two"
+    L28-29   list, numbered, from 5, 2 items
+              item 1:
+                "a jump to five starts a new list there"
+              item 2:
+                "six"
+    L31-33   list, numbered, 3 items
+              item 1:
+                "repeating a number"
+              item 2:
+                "is lazy numbering"
+              item 3:
+                "and stays one list"
+    L35-37   list, numbered, from 10, 2 items
+              item 1:
+                "ten, wrapped under its text"
+              item 2:
+                "eleven"
+    L39      title, minor -> <h3 id="lettered">
+              "Lettered"
+    L41-42   list, lettered a., 2 items
+              item 1:
+                "alpha"
+              item 2:
+                "beta"
+    L44-45   list, lettered A., from 3, 2 items
+              item 1:
+                "starts at C"
+              item 2:
+                "delta"
+    L47-49   list, lettered a., from 7, 3 items
+              item 1:
+                "golf"
+              item 2:
+                "hotel"
+              item 3:
+                "india, a letter because it follows h"
+    L51      title, minor -> <h3 id="roman">
+              "Roman"
+    L53-56   list, roman i., 4 items
+              item 1:
+                "one"
+              item 2:
+                "two"
+              item 3:
+                "three"
+              item 4:
+                "four"
+    L58-59   list, roman I., from 9, 2 items
+              item 1:
+                "starts at nine"
+              item 2:
+                "ten"
+    L61-62   list, lettered a., 2 items
+              item 1:
+                "a lettered list"
+              item 2:
+                "that ends here"
+    L64      list, roman i., 1 items
+              item 1:
+                "and a roman one after it"
+    L66      title, minor -> <h3 id="mixed-markers">
+              "Mixed Markers"
+    L68      list, bullets, 1 items
+              item 1:
+                "each change of marker"
+    L69      list, lettered a., from 2, 1 items
+              item 1:
+                "starts"
+    L70      list, numbered, from 3, 1 items
+              item 1:
+                "a new"
+    L71      list, bullets, 1 items
+              item 1:
+                "list"

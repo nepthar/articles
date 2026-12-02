@@ -17,7 +17,7 @@ article "Blocks"
               | 
               | Just a plain block.
               | Two lines & <angles>.
-    L20-21   block (table: 2x2) -> fixed-width <pre>
+    L20-21   block (chart: 2x2) -> fixed-width <pre>
               | a  b
     L23-25   block (quote:) -> blockquote
               | Another quote.

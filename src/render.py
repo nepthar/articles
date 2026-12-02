@@ -108,8 +108,9 @@ class SimpleHTMLRenderer:
 
             case ListElement():
                 tag = "ol" if e.ordered() else "ul"
-                kind = e.order_type if e.order_type in ('a', 'A') else None
-                self.write(f'<ol type="{kind}">' if kind else f"<{tag}>")
+                kind = f' type="{e.order_type}"' if e.order_type in ('a', 'A', 'i', 'I') else ''
+                start = f' start="{e.start}"' if e.ordered() and e.start != 1 else ''
+                self.write(f"<{tag}{kind}{start}>")
                 for item_spans in e.items:
                     self.write(f"<li>{self.spanText(item_spans)}</li>")
                 self.write(f"</{tag}>")

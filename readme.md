@@ -101,6 +101,23 @@ are minor headings (`h3`).
 See `samples/` and `test/render_cases/` for working examples.
 
 
+## Lists
+
+A list is lines indented 3 spaces that start with a marker and a space:
+`-`, `*` or `o` for bullets; `1.` or `+` for numbers; `a.` or `A.` for
+letters; `i.` or `I.` for roman numerals. A line without a marker continues
+the item above, however it is indented; a blank line between items is fine.
+
+A different kind of marker starts a new list. Numbers are kept as written: a
+list that begins `3.` starts at three, and a jump (`1. 2.` then `5.`) starts
+a new list at five. Repeating a number (`1. 1. 1.`) is one list.
+
+`i.` is roman at the start of a list and the letter i after `h.`. Lists do
+not nest: a deeper `- ` is text of the item above it. A line with a marker
+right under a paragraph, with no blank line between, is paragraph text; `fmt`
+warns about it.
+
+
 ## Block Directives
 
 Blocks (4-space indent) can declare a directive on their first line: `directive: args`.
@@ -113,7 +130,9 @@ The directive controls how the block is rendered. Currently recognized:
   to), it becomes an unnumbered margin note beside the paragraph above it.
 - `image: src` — a figure. The lines under it describe the image: they are
   its alt text and its caption, which Tufte CSS sets in the margin.
-- `table:` — tabular data (future)
+- `table: caption` — a table. Each line is a row, with two or more spaces
+  between cells; the first row is the header. A line of dashes under the
+  header is allowed and ignored. Cells that are numbers get `class="num"`.
 - `tex:` — LaTeX (future)
 
 Unrecognized directives fall back to a preformatted block.
@@ -142,9 +161,8 @@ src/
   __main__.py     Entry point. CLI args handled here.
   parse.py        Source text in, frames or an Article out. Everything that needs
                   a parsed article comes through here.
-  pipeline.py     Handler/Pipeline abstractions that parse.py runs.
-  framing.py      LineFramer: classifies raw lines into typed Frames by indentation.
-  decoders.py     FrameDecoder: converts Frames into Elements. One Decoder per Frame
+  framing.py      frame: classifies raw lines into typed Frames by indentation.
+  decoders.py     decode: converts a Frame into Elements. One Decoder per Frame
                   type. list_items is the one reading of a list frame.
   directives.py   What each block directive is: prose or not, how it renders, how
                   the tree and the diagnose page describe it.
@@ -169,28 +187,24 @@ todo.md           What's left to do.
 ```
 
 
-## Pipeline Architecture
-
-Parsing is a linear pipeline of `Handler` objects. Each handler receives items,
-does work, and returns a list of output items (which may be empty, one, or many).
+## How an Article Is Read
 
 ```
-text lines
-  → RightStripCharacters         strips trailing whitespace, expands tabs
-  → LineFramer                   groups lines into typed Frames
-  → FrameDecoder                 converts each Frame to one or more Elements
-  → ArticleBuilder               accumulates Elements into Sections into an Article,
-                                 styles their text and places the notes
+source text
+  → framing.frame        lines grouped into typed Frames, by indentation alone
+  → decoders.decode      each Frame becomes one or more Elements
+  → ArticleBuilder       Elements grouped into Sections, their text styled,
+                         the notes placed: an Article
 ```
 
-`Handler` is the base class (`pipeline.py`). Key methods: `handle(item) -> list`,
-`finish() -> list`. `SimpleHandler` wraps a plain function. `SpyHandler` wraps any
-handler to log its inputs/outputs for debugging.
+`parse.py` is the only place these are put together: `parse.frames(text)`
+runs the first step and `parse.parse(text)` all three. What reads the Article
+is a plain call: `SimpleHTMLRenderer.render`, `TreeRenderer.render`,
+`diagnose`.
 
-The pipeline is assembled in one place, `parse.py`: `parse.frames(text)` runs
-the first two stages and `parse.parse(text)` all four. Nothing else builds a
-pipeline. What reads the Article is a plain call: `SimpleHTMLRenderer.render`,
-`TreeRenderer.render`, `diagnose`.
+A decoder that raises doesn't end the run. Its frame becomes an
+InvalidElement that carries the error; it renders as an error box, and the
+tree and the diagnose page say what went wrong.
 
 To add a block directive, add an entry to `Known` in `directives.py`.
 
@@ -198,7 +212,8 @@ To add a block directive, add an entry to `Known` in `directives.py`.
 ## Current Status
 
 Parsing and HTML rendering work for titles, paragraphs, lists, comments,
-inline styles and links, and the `code`, `quote`, `note` and `image` blocks. Output
+inline styles and links, and the `code`, `quote`, `note`, `image` and `table`
+blocks. Output
 follows Tufte CSS conventions: `h1` for the article title, `h2`/`h3` for
 major/minor headings, `<section>` per major section, a `subtitle` metadata
 line as `p.subtitle`. A full page (without `--fragment`) links to `tufte.css`,

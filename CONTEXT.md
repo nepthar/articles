@@ -44,7 +44,7 @@ The element made from lines indented 4 spaces. Its first line may be a directive
 _Avoid_: using "block" for elements in general
 
 **Directive**:
-A `name: args` first line of a block that says how to render it: `code:`, `quote:`, `note:`, `image:`.
+A `name: args` first line of a block that says how to render it: `code:`, `quote:`, `note:`, `image:`, `table:`.
 
 **Marker**:
 A `[label]` in a paragraph or list item that a `note: [label]` block answers. A `[label]` nothing answers is left as written.

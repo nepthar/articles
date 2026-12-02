@@ -17,10 +17,9 @@ from elements import (
 )
 from fmt import Formatter
 from framing import (
-  BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, ListFrame,
+  TabWidth, BlockFrame, CommentFrame, EmptyFrame, InvalidFrame, ListFrame,
   MetadataFrame, ParagraphFrame, TitleFrame,
 )
-from pipeline import TabWidth
 from render import heading_tag, slug
 
 Modes = ('elements', 'frames')
@@ -103,10 +102,9 @@ def element_label(e):
     case ParagraphElement():
       return "paragraph", "<p>"
     case ListElement():
-      kinds = {None: 'bullets', '1': 'numbered', 'a': 'lettered a.', 'A': 'lettered A.'}
       n = len(e.items)
       tag = '<ol>' if e.ordered() else '<ul>'
-      return f"list, {kinds.get(e.order_type, e.order_type)}, {n} item{'s' * (n != 1)}", tag
+      return f"list, {e.kind()}, {n} item{'s' * (n != 1)}", tag
     case BlockElement() if e.directive == 'note':
       if e.placement == 'sidenote':
         return f"block, note: [{e.label}]", f"sidenote where [{e.label}] appears"
@@ -120,7 +118,9 @@ def element_label(e):
     case CommentElement():
       return "comment", "not rendered"
     case _:
-      return f"{type(e).__name__}", "an error box: the parser could not read this"
+      error = getattr(e, 'exception', None)
+      why = f" ({type(error).__name__}: {error})" if error else ''
+      return f"{type(e).__name__}", f"an error box: the parser could not read this{why}"
 
 
 def diagnose(text, mode='elements', name='article'):
@@ -210,7 +210,7 @@ def label(frame, mode, elements, article):
   if isinstance(frame, EmptyFrame):
     return "section break<small>the next title is a major heading</small>"
   parts = []
-  for e in elements.get(start, []):
+  for e in (e for n in range(start, end + 1) for e in elements.get(n, [])):
     name, becomes = element_label(e)
     parts.append(f"{html.escape(name)}<small>&rarr; {html.escape(becomes)}</small>")
   return ''.join(parts) or html.escape(what)

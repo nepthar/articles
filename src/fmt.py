@@ -62,12 +62,18 @@ class Formatter:
         self.warn(f, i, "indented 4+ spaces inside a paragraph, so it is read as "
                   "paragraph text; put a blank line above it to make it a block")
         return ['  ' + line for line in f.lines]
+      if line.startswith(' ') and find_marker(line[1:]):
+        self.warn(f, i, "looks like a list item, but it is inside a paragraph, so it "
+                  "is read as paragraph text; put a blank line above it to make it a list")
+        return ['  ' + line for line in f.lines]
     words = ' '.join(f.lines).split()
     return wrap(words, self.width, '  ', '  ', bad_start=lambda w: w == '//')
 
   def list(self, f):
     items = list_items(f.lines)
     if items is None:
+      self.warn(f, 0, "indented 3 spaces like a list, but it doesn't start with a list "
+                "marker (such as `- ` or `1. `); it renders as an error")
       return [(f.prefix or '') + line for line in f.lines]
     out, hang = [], ' ' * 5
     for item in items:
@@ -124,7 +130,7 @@ def content(article):
         case BlockElement():
           out.append((n, 'block', e.directive, e.args, tuple(s.text for s in e.spans)))
         case ListElement():
-          out.append((n, 'list', e.order_type, tuple(flat(i) for i in e.items)))
+          out.append((n, 'list', e.order_type, e.start, tuple(flat(i) for i in e.items)))
         case TitleElement():
           out.append((n, 'title', e.level, flat(e.spans)))
         case _:

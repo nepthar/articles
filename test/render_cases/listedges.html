@@ -1,0 +1,45 @@
+<article>
+<h1>List Edges</h1>
+<section>
+<h2 id="wrapping">Wrapping</h2>
+<ul>
+<li>hard wrapped, with the next line hanging under the text</li>
+<li>wrapped with no hang, back at three spaces</li>
+<li>a soft-wrapped item that is one very long line and simply runs on past the edge of the editor</li>
+</ul>
+<h3 id="sparse">Sparse</h3>
+<ul>
+<li>blank lines between items</li>
+<li>keep them in one list</li>
+<li>even when wrapped like this</li>
+<li>Text after a blank line is an item of its own.</li>
+</ul>
+<h3 id="around-other-elements">Around Other Elements</h3>
+<p>A paragraph, a blank line, then a list.</p>
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+<p>A paragraph straight after.</p>
+<ul>
+<li>a list, then a block</li>
+</ul>
+<pre class="code"><code class="language-sh">ls</code></pre>
+<ul>
+<li>and a new list after the block</li>
+</ul>
+<h3 id="styles-and-markers-in-items">Styles and Markers in Items</h3>
+<ul>
+<li><b>bold</b>, <i>italic</i>, <code>code</code> and a <a href="https://l.example">link</a></li>
+<li>a note marker<label for="sn-aside" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-aside" class="margin-toggle"/><span class="sidenote">The note.</span> in an item</li>
+<li>[ ] a checkbox is left as written</li>
+<li>not nested: - a deeper dash is text of the item above</li>
+</ul>
+<h3 id="not-lists">Not Lists</h3>
+<p>A paragraph line, then  - a list marker with no blank line above is paragraph text.</p>
+<pre class="unknown">InvalidElement
+-no space after the dash, so this is not a list
+
+1) a paren is not a marker either</pre>
+</section>
+</article>

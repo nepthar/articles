@@ -103,6 +103,29 @@ def run_tests():
             print(f"PASS  {name}")
             passed += 1
 
+    # A decoder that raises doesn't end the run: its frame becomes an
+    # InvalidElement carrying the error, and the rest is read as usual.
+    import decoders, logging
+    from framing import ParagraphFrame
+    from elements import InvalidElement, TitleElement
+
+    class Broken:
+        def decode(self, frame):
+            raise ValueError("broken on purpose")
+
+    working = decoders.Decoders[ParagraphFrame]
+    decoders.Decoders[ParagraphFrame] = Broken()
+    logging.disable(logging.WARNING)
+    try:
+        got = parse("Title\n\n  A paragraph.\n\nNext\n").sections[0].elements
+    finally:
+        decoders.Decoders[ParagraphFrame] = working
+        logging.disable(logging.NOTSET)
+    ok = [type(e) for e in got] == [TitleElement, InvalidElement, TitleElement] \
+        and isinstance(got[1].exception, ValueError) and got[1].source == (3, 3)
+    print(f"{'PASS' if ok else 'FAIL'}  decoder failure becomes an InvalidElement")
+    passed, failed = passed + ok, failed + (not ok)
+
     print(f"\n{passed} passed, {failed} failed")
     return failed
 

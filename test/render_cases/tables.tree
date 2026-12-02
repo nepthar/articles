@@ -1,0 +1,27 @@
+article "Tables"
+  metadata
+    title: Tables
+
+  section 1  L3-29, no heading (preamble)
+    L3-4     paragraph
+              "A table is a block. The first row is the header, and two or more spaces separate the cells."
+    L6-9     block (table: Crops harvested per year) -> table
+              | Year  Carrots  Peas  Sauce, Apple
+              | 2012        3     4         1,200
+              | 2011        4     5           950
+    L11-12   paragraph
+              "A rule under the header is allowed, single spaces stay inside a cell, and a short row is padded."
+    L14-18   block (table: Prisoner's Dilemma) -> table
+              | Them/You          You Stay Silent  You Betray
+              | ----------------  ---------------  ----------
+              | They Stay Silent  Draw             Win!
+              | They Betray       Lose!
+    L20      paragraph
+              "No caption, a quoted caption, and text that must be escaped:"
+    L22-26   block (table:) -> table
+              | Name  Share
+              | A&B   50%
+              | 
+              | Left  -3.5
+    L28-29   block (table: "Quoted <caption>") -> table
+              | Only a header

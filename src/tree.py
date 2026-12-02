@@ -56,8 +56,7 @@ class TreeRenderer:
         self.write(2, f"{where}paragraph")
         self.spans(7, e.spans)
       case ListElement():
-        kind = {None: 'bullets', '1': 'numbered', 'a': 'lettered a.', 'A': 'lettered A.'}
-        self.write(2, f"{where}list, {kind.get(e.order_type, e.order_type)}, {len(e.items)} items")
+        self.write(2, f"{where}list, {e.kind()}, {len(e.items)} items")
         for i, item in enumerate(e.items, 1):
           self.write(7, f"item {i}:")
           self.spans(8, item)
@@ -82,7 +81,9 @@ class TreeRenderer:
         self.write(2, f"{where}comment (not rendered)")
         self.spans(7, e.spans)
       case _:
-        self.write(2, f"{where}!! {e.__class__.__name__}: the parser could not read this")
+        error = getattr(e, 'exception', None)
+        why = f" ({type(error).__name__}: {error})" if error else ''
+        self.write(2, f"{where}!! {e.__class__.__name__}: the parser could not read this{why}")
         for s in e.spans:
           self.write(7, f"| {s.text}")
 

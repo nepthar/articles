@@ -1,6 +1,5 @@
 import re
 
-from pipeline import Handler
 from directives import is_prose
 from elements import (
   MetadataElement, BreakElement, TitleElement, ListElement, ParagraphElement,
@@ -91,7 +90,8 @@ def place_notes(article):
         anchor = None
 
 
-class ArticleBuilder(Handler):
+class ArticleBuilder:
+  """ Groups elements into sections, styles their text, and makes the Article """
 
   def __init__(self, stylizer=None):
     self.sections = []
@@ -99,7 +99,7 @@ class ArticleBuilder(Handler):
     self.md = {}
     self.stylizer = stylizer if stylizer is not None else NoopStyleizer()
 
-  def handle(self, e):
+  def add(self, e):
     if isinstance(e, MetadataElement):
       self.md = e.attrs
     elif isinstance(e, BreakElement):
@@ -121,7 +121,6 @@ class ArticleBuilder(Handler):
           e.items[i] = styled_item_spans
           
       self.section.elements.append(e)
-    return []
 
   def finish_section(self):
     if self.section and self.section.elements:
@@ -133,7 +132,7 @@ class ArticleBuilder(Handler):
       self.sections.append(self.section)
     self.section = Section()
 
-  def finish(self):
+  def article(self):
     self.finish_section()
-    return [Article(self.md, self.sections)]
+    return Article(self.md, self.sections)
 

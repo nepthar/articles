@@ -99,18 +99,26 @@ class ParagraphElement(Element):
 
 
 class ListElement(Element):
+  Kinds = {None: 'bullets', '1': 'numbered', 'a': 'lettered a.', 'A': 'lettered A.',
+           'i': 'roman i.', 'I': 'roman I.'}
 
-  def __init__(self, items, order_type, **kwargs):
+  def __init__(self, items, order_type, start=1, **kwargs):
     spans = []
     for i in items:
       spans.extend(i)
     super().__init__(spans)
     self.order_type = order_type
+    self.start = start
     self.items = items
 
   def __eq__(self, other):
     return type(self) == type(other) and self.items == other.items \
-        and self.order_type == other.order_type
+        and self.order_type == other.order_type and self.start == other.start
 
   def ordered(self):
     return self.order_type is not None
+
+  def kind(self):
+    """What sort of list this is, in words."""
+    name = self.Kinds.get(self.order_type, self.order_type)
+    return name if self.start == 1 else f"{name}, from {self.start}"
